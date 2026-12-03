@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+.DS_Store
+*.log
+.env
+.env.local
+apps/web/.env
+apps/api/.env
+.vite/
+coverage/
+.turbo/
+*.tsbuildinfo
+.idea/
+.vscode/*.local.json

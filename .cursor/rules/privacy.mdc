@@ -1,0 +1,18 @@
+---
+description: Privacy and safety constraints for sensitive paths
+globs: apps/**/*.{ts,tsx},supabase/**/*.sql
+alwaysApply: false
+---
+
+# Privacy
+
+Before shipping changes here:
+
+1. Consent UI / confirm exists for the action
+2. No secrets, passphrases, or evidence plaintext logged
+3. SMS/USSD copy stays neutral
+4. Auto-delete / expiry fields respected
+5. Legal chat uses RAG citations + disclaimer — no “confront them” advice
+6. Demo data stays synthetic
+
+If unsure, read `docs/PRIVACY.md`.

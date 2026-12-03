@@ -1,0 +1,16 @@
+---
+description: React web app conventions for apps/web
+globs: apps/web/**/*.{ts,tsx,css}
+alwaysApply: false
+---
+
+# Frontend (`apps/web`)
+
+- Feature code in `src/features/<feature>/`; shared UI in `src/components/`; HTTP only via `src/lib/api.ts`
+- Routes: `/`, `/assistant`, `/exposure`, `/evidence`, `/scan`, `/sos`, `/settings`, `/notes`
+- Mobile-first; Exposure graph needs list fallback under 400px
+- i18n: `react-i18next` keys for all user strings; languages `am|om|ti|en`; self-host Noto Sans Ethiopic
+- Theme via CSS variables (purple primary + secondary). Manifest name = "Daily Notes"
+- Quick exit: Esc×2 in 1s or × → `location.replace('/notes')` <300ms
+- Evidence crypto: SHA-256 + PBKDF2 600k + AES-256-GCM in browser before upload
+- SOS button label disguised as "Sync notes"; disclose browser recording limits

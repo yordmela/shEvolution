@@ -1,0 +1,25 @@
+---
+description: Biruh-Enat / Daily Notes core project rules for every session
+alwaysApply: true
+---
+
+# Daily Notes (Biruh-Enat)
+
+Privacy-first safety companion. Public name is **Daily Notes**. Read `AGENTS.md` and `ARCHITECTURE.md` before coding.
+
+## Stack lock
+
+React+Vite+TS · Express · Supabase · Gemini via `LLMProvider` · pg-boss · mobile-first PWA
+
+## Hard rules
+
+- Consent before every sensitive action; she selects each item processed
+- Evidence: encrypt in browser; server stores ciphertext only; never send vault passphrase
+- Neutral SMS only (no incident details); quick exit and decoy PIN must keep working
+- Synthetic/fictional demo data only; no scraping; no bulk Gmail
+- Shared types/schemas/error codes go in `packages/shared`
+- Follow `docs/OWNERSHIP.md` — do not rewrite another owner's feature folder without need
+
+## When implementing
+
+Cite SRS feature IDs (FE-*, BE-*). Update `docs/API_CONTRACTS.md` if routes change.

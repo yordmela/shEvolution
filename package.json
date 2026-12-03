@@ -1,0 +1,18 @@
+{
+  "name": "biruh-enat",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev -w @biruh-enat/web",
+    "dev:api": "npm run dev -w @biruh-enat/api",
+    "typecheck": "npm run typecheck -w @biruh-enat/shared && npm run typecheck -w @biruh-enat/web && npm run typecheck -w @biruh-enat/api",
+    "lint": "echo \"Add ESLint in sprint setup\""
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

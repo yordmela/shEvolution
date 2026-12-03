@@ -1,0 +1,17 @@
+---
+description: Express API conventions for apps/api
+globs: apps/api/**/*.{ts,js}
+alwaysApply: false
+---
+
+# Backend (`apps/api`)
+
+- Routers thin; logic in `src/services/`; mount under `/api`
+- `requireAuth` on all routes except health, USSD callback, `/l/:token`
+- Errors: `{ error: { code, message, details } }` using codes from `packages/shared`
+- AI only through `services/ai/provider.ts` (`LLMProvider`) — no direct SDK calls in routes
+- Long work → enqueue pg-boss job → return `{ jobId }`; poll via `/api/jobs/:id`
+- Vault: accept ciphertext; verify sha256 format; never persist scan plaintext after job
+- OAuth refresh tokens encrypted at rest (AES-GCM + server KMS env key)
+- Use Supabase RLS-aware access; custody inserts use `FOR UPDATE` hash chain transaction
+- Validate bodies with Zod from `packages/shared`

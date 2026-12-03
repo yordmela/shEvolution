@@ -1,0 +1,26 @@
+:root {
+  /* Primary / secondary — align to Stitch/Canva palette when finalized */
+  --color-primary: #5b2a86;
+  --color-primary-soft: #7c3aed;
+  --color-secondary: #c4a1e0;
+  --color-accent: #f2d6e8;
+  --color-bg: #f7f3fb;
+  --color-surface: #ffffff;
+  --color-text: #1f1229;
+  --color-muted: #6b5a7a;
+  --color-danger: #b42318;
+  --color-risk-low: #2f6f4e;
+  --color-risk-medium: #b54708;
+  --color-risk-high: #b42318;
+
+  --font-sans: "Noto Sans Ethiopic", "Noto Sans", system-ui, sans-serif;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --max-app-width: 480px;
+}
