@@ -170,3 +170,60 @@ export function markEvidenceExported(itemIds: string[]) {
     body: JSON.stringify({ itemIds }),
   });
 }
+
+export type GmailOAuthStatus = {
+  configured: boolean;
+  connected: boolean;
+  demo: boolean;
+  mode: 'demo' | 'oauth' | null;
+  email?: string | null;
+  connectedAt?: string | null;
+};
+
+export type GmailAlert = {
+  type:
+    | 'new_signin'
+    | 'password_change'
+    | 'recovery_change'
+    | 'breach_notice'
+    | '2fa_change'
+    | 'other';
+  date: string;
+  sender: string;
+  evidence_snippet?: string;
+  action: string;
+};
+
+export function getGmailOAuthStatus() {
+  return apiFetch<GmailOAuthStatus>(ApiRoutes.oauthGoogleStatus, {
+    credentials: 'include',
+  } as RequestInit);
+}
+
+export function connectGmailDemo() {
+  return apiFetch<{ connected: boolean; mode: string; connectedAt?: string }>(
+    ApiRoutes.oauthGoogleDemo,
+    { method: 'POST', body: '{}' },
+  );
+}
+
+export function disconnectGmail() {
+  return apiFetch<void>(ApiRoutes.oauthGoogle, { method: 'DELETE' });
+}
+
+export function postGmailSummary() {
+  return apiFetch<{
+    alerts: GmailAlert[];
+    source?: string;
+    messageCount?: number;
+  }>(ApiRoutes.gmailSummary, {
+    method: 'POST',
+    body: '{}',
+  });
+}
+
+/** Full browser navigation URL for Google OAuth start (not XHR). */
+export function gmailOAuthStartUrl() {
+  const base = import.meta.env.VITE_API_BASE ?? '/api';
+  return `${base}${ApiRoutes.oauthGoogleStart}`;
+}

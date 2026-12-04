@@ -6,7 +6,12 @@ import cors from "cors";
 import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { config, geminiReady, moderationReady } from "./config.js";
+import {
+  config,
+  geminiReady,
+  googleOAuthConfigured,
+  moderationReady,
+} from "./config.js";
 import { createGeminiProvider } from "./services/ai/gemini.js";
 import { setLLMProvider } from "./services/ai/provider.js";
 import { moderationProviderStatus } from "./services/moderation/index.js";
@@ -17,6 +22,7 @@ import { gmailRouter } from "./routes/gmail.js";
 import { jobsRouter } from "./routes/jobs.js";
 import { mediaRouter } from "./routes/media.js";
 import { nciiRouter } from "./routes/ncii.js";
+import { oauthRouter } from "./routes/oauth.js";
 import { takedownRouter } from "./routes/takedown.js";
 import { ttsRouter } from "./routes/tts.js";
 
@@ -74,6 +80,7 @@ app.get("/notes", (_req, res) => {
 
 app.use("/api", chatRouter(llm));
 app.use("/api", ttsRouter());
+app.use("/api", oauthRouter());
 app.use("/api", gmailRouter(llm));
 app.use("/api", exposureRouter(llm));
 app.use("/api", evidenceRouter(llm));
@@ -109,5 +116,8 @@ app.listen(config.port, () => {
   const mod = moderationProviderStatus();
   console.log(
     `Moderation active=${mod.active} openai=${mod.openai.ready} gemini=${mod.gemini.ready}`,
+  );
+  console.log(
+    `Gmail OAuth configured=${googleOAuthConfigured()} (demo connect always available)`,
   );
 });

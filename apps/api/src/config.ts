@@ -23,7 +23,25 @@ export const config = {
   },
   /** Google Cloud Text-to-Speech API key (optional). Demo falls back to translate TTS. */
   googleTtsApiKey: req("GOOGLE_TTS_API_KEY"),
+  webOrigin: req("WEB_ORIGIN", "http://localhost:5173"),
+  publicBaseUrl: req("PUBLIC_BASE_URL", "http://localhost:8787"),
+  /** AES key material for OAuth refresh tokens at rest (hex or passphrase). */
+  tokenKmsKey: req("TOKEN_KMS_KEY"),
+  googleOAuth: {
+    clientId: req("GOOGLE_CLIENT_ID"),
+    clientSecret: req("GOOGLE_CLIENT_SECRET"),
+    redirectUri: req(
+      "GOOGLE_REDIRECT_URI",
+      "http://localhost:8787/api/oauth/google/callback",
+    ),
+  },
 } as const;
+
+export function googleOAuthConfigured(): boolean {
+  return Boolean(
+    config.googleOAuth.clientId && config.googleOAuth.clientSecret,
+  );
+}
 
 export function geminiReady(): boolean {
   return Boolean(config.gemini.apiKey) || config.demoMode;

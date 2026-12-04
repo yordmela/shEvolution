@@ -502,7 +502,49 @@
 }
 
 .alert-sample__row span {
+  display: block;
   font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+.alert-sample__row--stack {
+  align-items: flex-start;
+}
+
+.alert-snippet {
+  margin-top: 0.35rem;
+  line-height: 1.35;
+}
+
+.alert-action {
+  margin-top: 0.35rem;
+  color: var(--color-secondary) !important;
+  font-weight: 500;
+}
+
+.gmail-consent {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  font-size: 0.8rem;
+  color: var(--color-on-surface);
+  line-height: 1.35;
+}
+
+.gmail-consent input {
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+}
+
+.gmail-error {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #8b2942;
+}
+
+.gmail-muted {
+  margin: 0;
+  font-size: 0.8rem;
   color: var(--color-muted);
 }
 

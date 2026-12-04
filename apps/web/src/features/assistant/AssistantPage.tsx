@@ -1,17 +1,24 @@
 /** Owner: Heran — FE-5 / FE-6 / FE-7 · docs/features/F1-assistant-exposure.md */
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { WebRoutes } from '@biruh-enat/shared';
 import {
+  connectGmailDemo,
+  disconnectGmail,
   getEvidenceBlob,
+  getGmailOAuthStatus,
+  gmailOAuthStartUrl,
   listCustody,
   listEvidence,
   markEvidenceExported,
   postChat,
   postEvidenceSummary,
+  postGmailSummary,
   uploadEvidence,
   type ChatCitation,
   type ChatMessage,
+  type GmailAlert,
+  type GmailOAuthStatus,
 } from '../../lib/api';
 import { decryptToBytes, encryptFile } from '../../lib/vault-crypto';
 import { buildEvidencePdf } from '../../lib/vault-pdf';
@@ -52,6 +59,15 @@ const LANG_LABEL: Record<string, string> = {
   am: 'አማርኛ',
   om: 'Afaan Oromoo',
   ti: 'ትግርኛ',
+};
+
+const ALERT_TYPE_LABEL: Record<GmailAlert['type'], string> = {
+  new_signin: 'Unrecognized sign-in',
+  password_change: 'Password change',
+  recovery_change: 'Recovery info changed',
+  breach_notice: 'Breach notice',
+  '2fa_change': '2-Step Verification',
+  other: 'Security notice',
 };
 
 type ThreadItem =
@@ -97,6 +113,7 @@ function isImageFile(file: File) {
 }
 
 export function AssistantPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const threadRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const passDialogRef = useRef<HTMLDialogElement>(null);
@@ -126,7 +143,11 @@ export function AssistantPage() {
   liveTalkRef.current = liveTalk;
   const [vaultCount, setVaultCount] = useState(0);
   const [passDraft, setPassDraft] = useState('');
-  const [gmailConnected, setGmailConnected] = useState(false);
+  const [gmailConsent, setGmailConsent] = useState(false);
+  const [gmailStatus, setGmailStatus] = useState<GmailOAuthStatus | null>(null);
+  const [gmailAlerts, setGmailAlerts] = useState<GmailAlert[]>([]);
+  const [gmailBusy, setGmailBusy] = useState(false);
+  const [gmailError, setGmailError] = useState('');
   const [history, setHistory] = useState<ChatMessage[]>([]);
   const [items, setItems] = useState<ThreadItem[]>([
     {
@@ -142,6 +163,95 @@ export function AssistantPage() {
       .then((res) => setVaultCount(res.items?.length ?? 0))
       .catch(() => undefined);
   }, []);
+
+  async function refreshGmailStatus() {
+    try {
+      const s = await getGmailOAuthStatus();
+      setGmailStatus(s);
+      return s;
+    } catch {
+      setGmailStatus({
+        configured: false,
+        connected: false,
+        demo: true,
+        mode: null,
+      });
+      return null;
+    }
+  }
+
+  async function loadGmailAlerts() {
+    setGmailBusy(true);
+    setGmailError('');
+    try {
+      const res = await postGmailSummary();
+      setGmailAlerts(res.alerts || []);
+    } catch (err) {
+      setGmailAlerts([]);
+      setGmailError(err instanceof Error ? err.message : 'Could not load alerts');
+    } finally {
+      setGmailBusy(false);
+    }
+  }
+
+  useEffect(() => {
+    void (async () => {
+      const s = await refreshGmailStatus();
+      const flag = searchParams.get('gmail');
+      if (flag === 'error') {
+        setGmailError(
+          searchParams.get('reason') || 'Gmail connection failed',
+        );
+        setSearchParams({}, { replace: true });
+        return;
+      }
+      if (flag === '1' || s?.connected) {
+        if (s?.connected) await loadGmailAlerts();
+        if (flag) setSearchParams({}, { replace: true });
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on mount / return from OAuth
+  }, []);
+
+  async function onConnectGmail() {
+    if (!gmailConsent) {
+      setGmailError('Please consent to read-only email access first.');
+      return;
+    }
+    setGmailError('');
+    setGmailBusy(true);
+    try {
+      const s = gmailStatus ?? (await refreshGmailStatus());
+      if (s?.configured) {
+        window.location.assign(gmailOAuthStartUrl());
+        return;
+      }
+      await connectGmailDemo();
+      await refreshGmailStatus();
+      await loadGmailAlerts();
+    } catch (err) {
+      setGmailError(err instanceof Error ? err.message : 'Connect failed');
+    } finally {
+      setGmailBusy(false);
+    }
+  }
+
+  async function onDisconnectGmail() {
+    setGmailBusy(true);
+    setGmailError('');
+    try {
+      await disconnectGmail();
+      setGmailAlerts([]);
+      setGmailConsent(false);
+      await refreshGmailStatus();
+    } catch (err) {
+      setGmailError(err instanceof Error ? err.message : 'Disconnect failed');
+    } finally {
+      setGmailBusy(false);
+    }
+  }
+
+  const gmailConnected = Boolean(gmailStatus?.connected);
 
   useEffect(() => {
     threadRef.current?.scrollTo({
@@ -1037,48 +1147,133 @@ export function AssistantPage() {
             <div className="assistant__aside-badges">
               <span className="badge badge--privacy">Read-only</span>
               <span className="badge badge--muted">
-                {gmailConnected ? 'Connected' : 'Disconnected'}
+                {gmailConnected
+                  ? gmailStatus?.mode === 'demo'
+                    ? 'Demo connected'
+                    : 'Connected'
+                  : 'Disconnected'}
               </span>
             </div>
           </div>
           <h2 id="gmail-heading">Email Security Check</h2>
           <p>
-            Read-only permission lets you review suspicious logins. Accessed only
-            after you consent.
+            We only read security headers and snippets (never full email bodies),
+            and only after you consent. Max 50 messages.
           </p>
+
           {!gmailConnected ? (
-            <button
-              type="button"
-              className="btn btn--ghost"
-              style={{ width: '100%', justifyContent: 'center' }}
-              onClick={() => setGmailConnected(true)}
-            >
-              Connect Gmail &amp; Permissions
-            </button>
+            <>
+              <label className="gmail-consent">
+                <input
+                  type="checkbox"
+                  checked={gmailConsent}
+                  onChange={(e) => setGmailConsent(e.target.checked)}
+                />
+                <span>
+                  I consent to read-only access for security alerts
+                  {gmailStatus?.configured
+                    ? ' via Google'
+                    : ' (demo mode — no Google account required)'}
+                  .
+                </span>
+              </label>
+              <button
+                type="button"
+                className="btn btn--ghost"
+                style={{ width: '100%', justifyContent: 'center' }}
+                onClick={() => void onConnectGmail()}
+                disabled={gmailBusy || !gmailConsent}
+              >
+                {gmailBusy
+                  ? 'Connecting…'
+                  : gmailStatus?.configured
+                    ? 'Connect Gmail'
+                    : 'Connect demo inbox'}
+              </button>
+            </>
           ) : (
-            <button
-              type="button"
-              className="btn btn--soft"
-              style={{ width: '100%', justifyContent: 'center' }}
-              onClick={() => setGmailConnected(false)}
-            >
-              Disconnect Gmail
-            </button>
+            <div className="btn-row" style={{ width: '100%' }}>
+              <button
+                type="button"
+                className="btn btn--soft"
+                style={{ flex: 1, justifyContent: 'center' }}
+                onClick={() => void loadGmailAlerts()}
+                disabled={gmailBusy}
+              >
+                {gmailBusy ? 'Scanning…' : 'Refresh alerts'}
+              </button>
+              <button
+                type="button"
+                className="btn btn--ghost"
+                style={{ flex: 1, justifyContent: 'center' }}
+                onClick={() => void onDisconnectGmail()}
+                disabled={gmailBusy}
+              >
+                Disconnect
+              </button>
+            </div>
           )}
+
+          {gmailError ? (
+            <p className="gmail-error" role="alert">
+              {gmailError}
+            </p>
+          ) : null}
+
           <div className="alert-sample">
-            <div className="assistant__aside-top">
-              <span className="badge badge--muted">Sample alert</span>
-              <span className="badge">Fictional</span>
-            </div>
-            <div className="alert-sample__row">
-              <div>
-                <strong>Unrecognized sign-in</strong>
-                <span>Chrome · Addis Ababa</span>
-              </div>
-              <Link to={WebRoutes.settings} className="btn btn--soft">
-                Review
-              </Link>
-            </div>
+            {!gmailConnected ? (
+              <>
+                <div className="assistant__aside-top">
+                  <span className="badge badge--muted">Preview</span>
+                  <span className="badge">Connect to scan</span>
+                </div>
+                <div className="alert-sample__row">
+                  <div>
+                    <strong>Security alerts appear here</strong>
+                    <span>Headers + snippets only</span>
+                  </div>
+                </div>
+              </>
+            ) : gmailBusy && !gmailAlerts.length ? (
+              <p className="gmail-muted">Loading alerts…</p>
+            ) : gmailAlerts.length ? (
+              <>
+                <div className="assistant__aside-top">
+                  <span className="badge badge--muted">
+                    {gmailAlerts.length} alert
+                    {gmailAlerts.length === 1 ? '' : 's'}
+                  </span>
+                  {gmailStatus?.mode === 'demo' ? (
+                    <span className="badge">Demo data</span>
+                  ) : (
+                    <span className="badge badge--privacy">Live</span>
+                  )}
+                </div>
+                {gmailAlerts.map((a, i) => (
+                  <div
+                    key={`${a.type}-${a.date}-${i}`}
+                    className="alert-sample__row alert-sample__row--stack"
+                  >
+                    <div>
+                      <strong>{ALERT_TYPE_LABEL[a.type] || a.type}</strong>
+                      <span>
+                        {a.sender}
+                        {a.date ? ` · ${a.date}` : ''}
+                      </span>
+                      {a.evidence_snippet ? (
+                        <span className="alert-snippet">{a.evidence_snippet}</span>
+                      ) : null}
+                      <span className="alert-action">{a.action}</span>
+                    </div>
+                    <Link to={WebRoutes.settings} className="btn btn--soft">
+                      Review
+                    </Link>
+                  </div>
+                ))}
+              </>
+            ) : (
+              <p className="gmail-muted">No security alerts found.</p>
+            )}
           </div>
         </aside>
       </div>
