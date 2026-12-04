@@ -1,36 +1,40 @@
 /**
  * LLMProvider adapter — all routes/services call this, never SDKs directly.
- * Implement gemini.ts (primary) and openai.ts (moderation / fallback).
+ * Working chat/vision/embed/structured signatures used by current routers.
  */
-import type { Lang } from '@biruh-enat/shared';
+export type ChatMessage = {
+  role: "user" | "assistant" | "system";
+  content: string;
+};
 
-export type ChatMessage = { role: 'user' | 'assistant' | 'system'; content: string };
+export type VisionPart =
+  | { type: "text"; text: string }
+  | { type: "image"; mimeType: string; data: Buffer };
 
-export type StructuredResult<T> = { data: T; raw?: string };
+export type StreamHandlers = {
+  onToken?: (token: string) => void;
+};
 
-export interface LLMProvider {
-  chat(input: {
-    lang: Lang;
-    messages: ChatMessage[];
-    system?: string;
-  }): AsyncIterable<string> | Promise<string>;
-
-  vision(input: {
-    prompt: string;
-    images: Array<{ mime: string; bytes: Buffer }>;
-  }): Promise<string>;
-
-  embed(input: { texts: string[] }): Promise<number[][]>;
-
-  structured<T>(input: {
-    system: string;
-    user: string;
-    schemaName: string;
-    /** JSON Schema or Zod-to-json — provider-specific wiring in impl */
-    schema: unknown;
-    images?: Array<{ mime: string; bytes: Buffer }>;
-  }): Promise<StructuredResult<T>>;
-}
+export type LLMProvider = {
+  chat(
+    messages: ChatMessage[],
+    opts?: { system?: string; temperature?: number } & StreamHandlers,
+  ): Promise<{ text: string }>;
+  vision(
+    parts: VisionPart[],
+    opts?: { system?: string; temperature?: number },
+  ): Promise<{ text: string }>;
+  embed(texts: string[]): Promise<number[][]>;
+  structured<T>(
+    messages: ChatMessage[],
+    schema: Record<string, unknown>,
+    opts?: {
+      system?: string;
+      temperature?: number;
+      images?: Array<{ mimeType: string; data: Buffer }>;
+    },
+  ): Promise<T>;
+};
 
 let active: LLMProvider | null = null;
 
@@ -40,7 +44,7 @@ export function setLLMProvider(provider: LLMProvider) {
 
 export function getLLMProvider(): LLMProvider {
   if (!active) {
-    throw new Error('LLMProvider not configured — call setLLMProvider at boot');
+    throw new Error("LLMProvider not configured — call setLLMProvider at boot");
   }
   return active;
 }

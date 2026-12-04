@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Daily Notes — Protect copy</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="exit" href="/notes" title="Quick exit">×</a>
+      <p class="brand">Daily Notes</p>
+    </header>
+
+    <main class="wrap">
+      <h1>Protect an intimate image or video</h1>
+      <p class="lead">
+        Your file is hashed <strong>in this browser</strong>. We do not upload the
+        media to StopNCII for you — after consent, we open StopNCII so
+        <em>you</em> submit. Partners then look for matching copies.
+      </p>
+
+      <section class="step" id="step-file">
+        <h2>1. Choose file</h2>
+        <input id="file" type="file" accept="image/*,video/*" />
+        <p id="hashStatus" class="muted" hidden></p>
+        <pre id="hashOut" class="hash" hidden></pre>
+      </section>
+
+      <section class="step" id="step-url">
+        <h2>2. Public link (optional)</h2>
+        <p class="muted">If you already found a post, paste the URL.</p>
+        <input id="publicUrl" type="url" placeholder="https://…" />
+      </section>
+
+      <section class="step" id="step-consent">
+        <h2>3. Consent</h2>
+        <label class="check">
+          <input id="consent" type="checkbox" />
+          I understand a fingerprint (SHA-256) will be saved for my case, the
+          original file stays on my device for StopNCII, and I choose when to
+          submit on StopNCII.org.
+        </label>
+        <button id="btnCreate" class="primary" disabled>Create case</button>
+      </section>
+
+      <section class="step" id="step-case" hidden>
+        <h2>4. Your case</h2>
+        <p>Case ID: <code id="caseId"></code></p>
+        <p>Status: <strong id="caseStatus"></strong></p>
+        <ol id="nextSteps"></ol>
+        <div class="actions">
+          <button id="btnHandoff" class="primary">Open StopNCII</button>
+          <button id="btnSubmitted" class="ghost" hidden>
+            I submitted on StopNCII
+          </button>
+        </div>
+      </section>
+
+      <section class="step" id="step-occ" hidden>
+        <h2>5. Found another copy?</h2>
+        <p class="muted">
+          Add each public URL. We prepare a separate evidence pack — you still
+          file the platform report yourself.
+        </p>
+        <input id="occUrl" type="url" placeholder="https://…" />
+        <button id="btnOcc" class="primary">Add occurrence</button>
+        <ul id="occList"></ul>
+        <p>
+          <a id="packLink" href="#" hidden>Download evidence pack (JSON)</a>
+        </p>
+      </section>
+    </main>
+
+    <script src="./app.js" type="module"></script>
+  </body>
+</html>

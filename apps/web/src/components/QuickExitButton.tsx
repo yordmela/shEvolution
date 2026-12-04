@@ -21,27 +21,34 @@ export function QuickExitButton() {
   return (
     <button
       type="button"
-      aria-label="Exit"
+      className="quick-exit"
+      aria-label="Quickly hide screen"
+      title="Quick hide"
       onClick={exitNow}
-      style={{
-        border: 'none',
-        background: 'transparent',
-        fontSize: '1.25rem',
-        lineHeight: 1,
-        cursor: 'pointer',
-        color: varColor(),
-      }}
     >
-      ×
+      <span aria-hidden>👁‍🗨</span>
+      <style>{`
+        .quick-exit {
+          width: 2.25rem;
+          height: 2.25rem;
+          border-radius: 9999px;
+          border: 1px solid var(--color-outline-variant);
+          background: var(--color-surface-low);
+          color: var(--color-muted);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          line-height: 1;
+        }
+        .quick-exit:hover {
+          background: var(--color-lavender);
+          color: var(--color-primary);
+        }
+      `}</style>
     </button>
   );
 }
 
-function varColor() {
-  return 'var(--color-muted)';
-}
-
 function exitNow() {
-  // Clear in-memory caches here as features add them
   window.location.replace(WebRoutes.notes);
 }

@@ -14,18 +14,31 @@ body {
   margin: 0;
   font-family: var(--font-sans);
   color: var(--color-text);
-  background:
-    radial-gradient(120% 80% at 100% 0%, var(--color-accent) 0%, transparent 55%),
-    radial-gradient(90% 60% at 0% 100%, var(--color-secondary) 0%, transparent 50%),
-    var(--color-bg);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
 }
 
 button,
 input,
-textarea {
+textarea,
+select {
   font: inherit;
+}
+
+button {
+  cursor: pointer;
 }
 
 a {
   color: var(--color-primary);
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }

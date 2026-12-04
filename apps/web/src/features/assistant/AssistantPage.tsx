@@ -1,9 +1,929 @@
-/** Owner: Heran — FE-5 / FE-6 / FE-7 · see docs/features/F1-assistant-exposure.md */
+/** Owner: Heran — FE-5 / FE-6 / FE-7 · docs/features/F1-assistant-exposure.md */
+import { FormEvent, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { WebRoutes } from '@biruh-enat/shared';
+import {
+  getEvidenceBlob,
+  listCustody,
+  listEvidence,
+  markEvidenceExported,
+  postChat,
+  postEvidenceSummary,
+  uploadEvidence,
+  type ChatCitation,
+  type ChatMessage,
+} from '../../lib/api';
+import { decryptToBytes, encryptFile } from '../../lib/vault-crypto';
+import { buildEvidencePdf } from '../../lib/vault-pdf';
+import { speakText, stopSpeaking } from '../../lib/tts';
+import './assistant.css';
+
+const PASS_KEY = 'shevolution_vault_pass';
+const LIVE_KEY = 'shevolution_live_talk';
+
+const SUGGESTIONS = [
+  'What can I do about online harassment?',
+  'How can I protect my social accounts?',
+  'What does Ethiopian law say about this?',
+  'How can I preserve digital evidence?',
+];
+
+const LANG_BCP47: Record<string, string> = {
+  en: 'en-US',
+  am: 'am-ET',
+  om: 'om-ET',
+  ti: 'ti-ET',
+};
+
+type ThreadItem =
+  | {
+      id: string;
+      kind: 'assistant' | 'user';
+      text: string;
+      time: string;
+      citations?: ChatCitation[];
+    }
+  | {
+      id: string;
+      kind: 'upload';
+      count: number;
+      previewUrls: string[];
+      time: string;
+    }
+  | {
+      id: string;
+      kind: 'choice';
+      title: string;
+      body: string;
+      evidenceIds: string[];
+      resolved?: 'yes' | 'no';
+      time: string;
+    }
+  | {
+      id: string;
+      kind: 'pdf';
+      url: string;
+      fileName: string;
+      summary: string;
+      time: string;
+    };
+
+function nowLabel() {
+  return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function isImageFile(file: File) {
+  if (file.type?.startsWith('image/')) return true;
+  return /\.(png|jpe?g|gif|webp|bmp|heic|heif)$/i.test(file.name || '');
+}
+
 export function AssistantPage() {
+  const threadRef = useRef<HTMLDivElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const passDialogRef = useRef<HTMLDialogElement>(null);
+  const recognitionRef = useRef<SpeechRecognition | null>(null);
+  const pendingFilesRef = useRef<File[] | null>(null);
+
+  const [lang, setLang] = useState('en');
+  const [input, setInput] = useState('');
+  const [status, setStatus] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [listening, setListening] = useState(false);
+  /** Live talk: auto-speak replies + mic continues after she finishes speaking */
+  const [liveTalk, setLiveTalk] = useState(
+    () => localStorage.getItem(LIVE_KEY) === '1',
+  );
+  const liveTalkRef = useRef(liveTalk);
+  liveTalkRef.current = liveTalk;
+  const [vaultCount, setVaultCount] = useState(0);
+  const [passDraft, setPassDraft] = useState('');
+  const [gmailConnected, setGmailConnected] = useState(false);
+  const [history, setHistory] = useState<ChatMessage[]>([]);
+  const [items, setItems] = useState<ThreadItem[]>([
+    {
+      id: 'welcome',
+      kind: 'assistant',
+      text: "Hi sister — welcome. This space is yours. Ask about privacy, accounts, your rights, or anything you want to learn. You're in charge. If something hard happened and you want to talk about it, I'm here for that too — no pressure.",
+      time: nowLabel(),
+    },
+  ]);
+
+  useEffect(() => {
+    listEvidence()
+      .then((res) => setVaultCount(res.items?.length ?? 0))
+      .catch(() => undefined);
+  }, []);
+
+  useEffect(() => {
+    threadRef.current?.scrollTo({
+      top: threadRef.current.scrollHeight,
+      behavior: 'smooth',
+    });
+  }, [items, busy]);
+
+  async function speak(text: string, { resumeMic = false } = {}) {
+    if (!liveTalkRef.current || !text) return;
+    try {
+      setStatus('Speaking…');
+      const result = await speakText(text, lang);
+      setStatus(result.note || (liveTalkRef.current ? 'Live talk on — tap mic or just speak after me' : ''));
+      if (resumeMic && liveTalkRef.current) {
+        // Brief pause then open mic for continuous conversation
+        window.setTimeout(() => startListening({ fromLiveLoop: true }), 400);
+      }
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'Voice not available for this language';
+      setStatus(msg);
+    }
+  }
+
+  function getPass() {
+    return sessionStorage.getItem(PASS_KEY) || '';
+  }
+
+  function setPass(value: string) {
+    sessionStorage.setItem(PASS_KEY, value);
+  }
+
+  async function sendChat(text: string) {
+    const trimmed = text.trim();
+    if (!trimmed || busy) return;
+
+    setInput('');
+    setBusy(true);
+    setStatus('Thinking…');
+
+    const userItem: ThreadItem = {
+      id: `u-${Date.now()}`,
+      kind: 'user',
+      text: trimmed,
+      time: nowLabel(),
+    };
+    setItems((prev) => [...prev, userItem]);
+    const nextHistory: ChatMessage[] = [
+      ...history,
+      { role: 'user', content: trimmed },
+    ];
+    setHistory(nextHistory);
+
+    try {
+      const res = await postChat({
+        lang,
+        messages: [
+          ...nextHistory.slice(-12),
+          {
+            role: 'user',
+            content: `[Context: Vault has ${vaultCount} encrypted screenshot(s). Keep replies concise. Offer court PDF only when user has evidence.]`,
+          },
+        ],
+      });
+      const reply = res.reply || '(empty)';
+      setHistory((h) => [...h, { role: 'assistant', content: reply }]);
+      setItems((prev) => [
+        ...prev,
+        {
+          id: `a-${Date.now()}`,
+          kind: 'assistant',
+          text: reply,
+          time: nowLabel(),
+          citations: res.citations,
+        },
+      ]);
+      void speak(reply, { resumeMic: true });
+      setStatus('');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Chat failed';
+      setStatus(msg);
+      setItems((prev) => [
+        ...prev,
+        {
+          id: `err-${Date.now()}`,
+          kind: 'assistant',
+          text: msg,
+          time: nowLabel(),
+        },
+      ]);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function encryptAndStore(files: File[], pass: string) {
+    const savedIds: string[] = [];
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i]!;
+      setStatus(`Saving ${i + 1}/${files.length} to vault…`);
+      const enc = await encryptFile(file, pass);
+      const fd = new FormData();
+      fd.append('sha256', enc.sha256);
+      fd.append('mime', enc.mime);
+      fd.append('sizeBytes', String(enc.sizeBytes));
+      fd.append('salt', enc.saltB64);
+      fd.append('iv', enc.ivB64);
+      fd.append('fileName', enc.fileName);
+      fd.append('source', 'screenshot');
+      fd.append('deviceTime', new Date(file.lastModified).toISOString());
+      const cipherBytes = Uint8Array.from(atob(enc.ciphertextB64), (c) =>
+        c.charCodeAt(0),
+      );
+      fd.append(
+        'ciphertext',
+        new Blob([cipherBytes], { type: 'application/octet-stream' }),
+        `${enc.fileName}.enc`,
+      );
+      const res = await uploadEvidence(fd);
+      savedIds.push(res.id);
+    }
+    return savedIds;
+  }
+
+  async function buildPack(ids: string[], pass: string) {
+    setStatus('Decrypting screenshots…');
+    const decrypted = [];
+    for (const id of ids) {
+      const blob = await getEvidenceBlob(id);
+      const plain = await decryptToBytes(blob, pass);
+      decrypted.push({
+        id,
+        fileName: blob.fileName,
+        mime: blob.mime,
+        sha256: blob.sha256,
+        deviceTime: blob.deviceTime,
+        receivedAt: blob.receivedAt,
+        bytes: plain.bytes,
+      });
+    }
+
+    setStatus('Writing summary…');
+    let summary = {
+      incident_summary: `Evidence pack with ${decrypted.length} screenshot(s).`,
+      applicable_provisions: [] as Array<{
+        instrument?: string;
+        article?: string;
+      }>,
+    };
+    try {
+      const res = await postEvidenceSummary({
+        itemIds: ids,
+        userNotes: '',
+        metadata: decrypted.map((d) => ({
+          id: d.id,
+          fileName: d.fileName,
+          mime: d.mime,
+          sha256: d.sha256,
+          deviceTime: d.deviceTime,
+          receivedAt: d.receivedAt,
+        })),
+      });
+      if (!('error' in res && res.error)) {
+        summary = {
+          incident_summary:
+            res.incident_summary || summary.incident_summary,
+          applicable_provisions: res.applicable_provisions || [],
+        };
+      }
+    } catch {
+      /* local fallback */
+    }
+
+    setStatus('Building PDF…');
+    const custody = await listCustody();
+    const pdfBytes = await buildEvidencePdf({
+      summary,
+      items: decrypted,
+      custody: (custody.entries || []).filter((e) => ids.includes(e.evidenceId)),
+    });
+    await markEvidenceExported(ids).catch(() => undefined);
+
+    const fileName = `evidence-pack-${Date.now()}.pdf`;
+    const url = URL.createObjectURL(
+      new Blob([Uint8Array.from(pdfBytes)], { type: 'application/pdf' }),
+    );
+    const blurb =
+      summary.incident_summary ||
+      'Evidence pack with hashes, custody chain, and screenshots.';
+    setItems((prev) => [
+      ...prev,
+      {
+        id: `pdf-${Date.now()}`,
+        kind: 'pdf',
+        url,
+        fileName,
+        summary: blurb,
+        time: nowLabel(),
+      },
+    ]);
+    void speak(`Your court evidence PDF is ready. ${blurb}`);
+    setStatus('PDF ready in chat');
+  }
+
+  async function uploadToVault(fileList: FileList | File[]) {
+    const images = [...fileList].filter(isImageFile).slice(0, 30);
+    if (!images.length) {
+      setStatus('Please choose image screenshots (PNG/JPG).');
+      return;
+    }
+
+    let pass = getPass();
+    if (!pass || pass.length < 6) {
+      pendingFilesRef.current = images;
+      setPassDraft('');
+      passDialogRef.current?.showModal();
+      return;
+    }
+
+    setBusy(true);
+    const previewUrls = images
+      .slice(0, 4)
+      .map((f) => URL.createObjectURL(f));
+    setItems((prev) => [
+      ...prev,
+      {
+        id: `up-${Date.now()}`,
+        kind: 'upload',
+        count: images.length,
+        previewUrls,
+        time: nowLabel(),
+      },
+    ]);
+
+    try {
+      const ids = await encryptAndStore(images, pass);
+      const listed = await listEvidence();
+      setVaultCount(listed.items?.length ?? 0);
+      setStatus(`Saved ${ids.length} to vault`);
+      setHistory((h) => [
+        ...h,
+        {
+          role: 'user',
+          content: `Uploaded ${ids.length} screenshot(s) into my evidence vault.`,
+        },
+      ]);
+      setItems((prev) => [
+        ...prev,
+        {
+          id: `choice-${Date.now()}`,
+          kind: 'choice',
+          title: 'Saved to your evidence vault.',
+          body: 'Want me to prepare a court-presentable PDF (hashes, custody chain, and images)?',
+          evidenceIds: ids,
+          time: nowLabel(),
+        },
+      ]);
+      void speak(
+        'Saved to your evidence vault. Want me to prepare a court-presentable PDF?',
+      );
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Upload failed';
+      setStatus(msg);
+      setItems((prev) => [
+        ...prev,
+        { id: `err-${Date.now()}`, kind: 'assistant', text: msg, time: nowLabel() },
+      ]);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onChoice(
+    itemId: string,
+    evidenceIds: string[],
+    answer: 'yes' | 'no',
+  ) {
+    setItems((prev) =>
+      prev.map((it) =>
+        it.id === itemId && it.kind === 'choice'
+          ? { ...it, resolved: answer }
+          : it,
+      ),
+    );
+
+    if (answer === 'no') {
+      const text =
+        'Okay — it’s safely in your vault. Say “prepare PDF” anytime if you change your mind.';
+      setItems((prev) => [
+        ...prev,
+        { id: `a-${Date.now()}`, kind: 'assistant', text, time: nowLabel() },
+      ]);
+      void speak(text);
+      return;
+    }
+
+    let pass = getPass();
+    if (!pass) {
+      const typed = window.prompt('Enter your vault password to build the PDF');
+      if (!typed || typed.length < 6) {
+        setItems((prev) => [
+          ...prev,
+          {
+            id: `a-${Date.now()}`,
+            kind: 'assistant',
+            text: 'PDF cancelled — vault password is required to unlock the screenshots.',
+            time: nowLabel(),
+          },
+        ]);
+        return;
+      }
+      setPass(typed);
+      pass = typed;
+    }
+
+    setBusy(true);
+    try {
+      await buildPack(evidenceIds, pass);
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message.includes('OperationError') ||
+            err.message.toLowerCase().includes('decrypt')
+            ? 'Wrong vault password for these files. Upload a new screenshot and set the password again.'
+            : err.message
+          : 'Could not build PDF';
+      setStatus(msg);
+      setItems((prev) => [
+        ...prev,
+        { id: `err-${Date.now()}`, kind: 'assistant', text: msg, time: nowLabel() },
+      ]);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    void sendChat(input);
+  }
+
+  function toggleMic() {
+    const SR =
+      window.SpeechRecognition ||
+      (window as unknown as { webkitSpeechRecognition?: typeof SpeechRecognition })
+        .webkitSpeechRecognition;
+    if (!SR) {
+      setStatus('Voice input isn’t supported in this browser. Try Chrome or Edge.');
+      return;
+    }
+    if (listening && recognitionRef.current) {
+      recognitionRef.current.stop();
+      return;
+    }
+    stopSpeaking();
+    const rec = new SR();
+    recognitionRef.current = rec;
+    rec.continuous = false;
+    rec.interimResults = true;
+    rec.lang = LANG_BCP47[lang] || 'en-US';
+    rec.onstart = () => {
+      setListening(true);
+      setStatus('Listening… speak now');
+    };
+    rec.onend = () => {
+      setListening(false);
+      setStatus((s) => (s === 'Listening… speak now' ? '' : s));
+    };
+    rec.onerror = (ev: SpeechRecognitionErrorEvent) => {
+      setListening(false);
+      setStatus(`Voice error: ${ev.error}`);
+    };
+    rec.onresult = (ev: SpeechRecognitionEvent) => {
+      let interim = '';
+      let finalText = '';
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        const r = ev.results[i];
+        if (r?.isFinal) finalText += r[0]?.transcript ?? '';
+        else interim += r?.[0]?.transcript ?? '';
+      }
+      if (interim) setInput(interim);
+      if (finalText.trim()) void sendChat(finalText.trim());
+    };
+    try {
+      rec.start();
+    } catch {
+      setStatus('Could not start microphone. Try again.');
+    }
+  }
+
+  function toggleSpeak() {
+    const next = !speakOn;
+    setSpeakOn(next);
+    localStorage.setItem(SPEAK_KEY, next ? '1' : '0');
+    if (!next) stopSpeaking();
+    else void speak('Voice replies are on.');
+  }
+
   return (
-    <section>
-      <h1>Assistant</h1>
-      <p>Placeholder — chat, TTS, Gmail card land here.</p>
-    </section>
+    <div className="assistant">
+      <section className="assistant__welcome" aria-labelledby="welcome-heading">
+        <div className="assistant__welcome-main">
+          <div className="assistant__avatar" aria-hidden>
+            ✦
+          </div>
+          <div>
+            <h1 id="welcome-heading">Hi sister — I&apos;m here with you.</h1>
+            <p className="assistant__tagline">
+              You&apos;re safe here. Ask anything. You&apos;re in control.
+            </p>
+          </div>
+        </div>
+        <div className="assistant__welcome-meta">
+          <div className="assistant__chip-quiet">
+            <span aria-hidden>✓</span>
+            Nothing shared without approval
+          </div>
+          <button
+            type="button"
+            className="btn btn--ghost"
+            onClick={toggleSpeak}
+            aria-pressed={speakOn}
+          >
+            {speakOn ? 'Voice on' : 'Voice off'}
+          </button>
+          <span className="assistant__chip-quiet">
+            {vaultCount ? `${vaultCount} in vault` : 'Vault empty'}
+          </span>
+        </div>
+      </section>
+
+      <div className="assistant__layout">
+        <section aria-label="Conversation" className="assistant__chat-col">
+          <div className="assistant__chat-card">
+            <div
+              id="chat-thread"
+              ref={threadRef}
+              className="assistant__thread"
+              role="log"
+              aria-live="polite"
+            >
+              {items.map((item) => {
+                if (item.kind === 'user') {
+                  return (
+                    <div key={item.id} className="msg msg--user">
+                      <div className="msg__bubble">
+                        <p>{item.text}</p>
+                      </div>
+                      <span className="msg__time">{item.time}</span>
+                    </div>
+                  );
+                }
+                if (item.kind === 'upload') {
+                  return (
+                    <div key={item.id} className="msg msg--user">
+                      <div className="msg__bubble">
+                        <div className="btn-row" style={{ marginBottom: 8 }}>
+                          {item.previewUrls.map((url) => (
+                            <img
+                              key={url}
+                              src={url}
+                              alt=""
+                              width={56}
+                              height={56}
+                              style={{
+                                borderRadius: 8,
+                                objectFit: 'cover',
+                              }}
+                            />
+                          ))}
+                        </div>
+                        <p>
+                          {item.count} screenshot{item.count > 1 ? 's' : ''} → vault
+                        </p>
+                      </div>
+                      <span className="msg__time">{item.time}</span>
+                    </div>
+                  );
+                }
+                if (item.kind === 'choice') {
+                  return (
+                    <div key={item.id} className="msg msg--assistant">
+                      <div className="msg__avatar" aria-hidden>
+                        ✦
+                      </div>
+                      <div>
+                        <div className="choice">
+                          <p className="choice__title">{item.title}</p>
+                          <p className="choice__body">{item.body}</p>
+                          <div className="btn-row">
+                            <button
+                              type="button"
+                              className="btn btn--primary"
+                              disabled={Boolean(item.resolved) || busy}
+                              onClick={() =>
+                                void onChoice(item.id, item.evidenceIds, 'yes')
+                              }
+                            >
+                              Yes, prepare PDF
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn--ghost"
+                              disabled={Boolean(item.resolved) || busy}
+                              onClick={() =>
+                                void onChoice(item.id, item.evidenceIds, 'no')
+                              }
+                            >
+                              Not now
+                            </button>
+                          </div>
+                        </div>
+                        <span className="msg__time">{item.time}</span>
+                      </div>
+                    </div>
+                  );
+                }
+                if (item.kind === 'pdf') {
+                  return (
+                    <div key={item.id} className="msg msg--assistant">
+                      <div className="msg__avatar" aria-hidden>
+                        ✦
+                      </div>
+                      <div className="pdf-card">
+                        <p className="pdf-card__title">
+                          Your court evidence PDF is ready
+                        </p>
+                        <p className="pdf-card__body">{item.summary}</p>
+                        <iframe title="Evidence PDF preview" src={item.url} />
+                        <div className="btn-row">
+                          <a
+                            className="btn btn--primary"
+                            href={item.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Open in chat
+                          </a>
+                          <a
+                            className="btn btn--ghost"
+                            href={item.url}
+                            download={item.fileName}
+                          >
+                            Download
+                          </a>
+                          <button
+                            type="button"
+                            className="btn btn--soft"
+                            onClick={() =>
+                              void speak(
+                                `Your court evidence PDF is ready. ${item.summary}`,
+                              )
+                            }
+                          >
+                            Read summary
+                          </button>
+                        </div>
+                        <span className="msg__time">{item.time}</span>
+                      </div>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div key={item.id} className="msg msg--assistant">
+                    <div className="msg__avatar" aria-hidden>
+                      ✦
+                    </div>
+                    <div>
+                      <div className="msg__bubble">
+                        <p>{item.text}</p>
+                        <button
+                          type="button"
+                          className="btn btn--tiny"
+                          onClick={() => void speak(item.text)}
+                        >
+                          Listen
+                        </button>
+                        {item.citations?.length ? (
+                          <details className="cite">
+                            <summary>
+                              <span>Legal references</span>
+                              <span className="badge">Verified demo</span>
+                            </summary>
+                            <div className="cite__body">
+                              {item.citations.map((c, i) => (
+                                <p key={`${c.instrument}-${c.article}-${i}`}>
+                                  <strong>
+                                    {c.instrument} Art. {c.article}
+                                  </strong>
+                                  {c.url ? (
+                                    <>
+                                      {' '}
+                                      ·{' '}
+                                      <a
+                                        href={c.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                      >
+                                        source
+                                      </a>
+                                    </>
+                                  ) : null}
+                                </p>
+                              ))}
+                              <p>
+                                This is legal information, not legal advice. EWLA /
+                                7711.
+                              </p>
+                            </div>
+                          </details>
+                        ) : null}
+                      </div>
+                      <span className="msg__time">{item.time}</span>
+                    </div>
+                  </div>
+                );
+              })}
+
+              {busy ? (
+                <div className="msg msg--assistant">
+                  <div className="msg__avatar" aria-hidden>
+                    ✦
+                  </div>
+                  <div className="msg__time">Daily Notes AI is working…</div>
+                </div>
+              ) : null}
+            </div>
+
+            <div className="assistant__chips">
+              {SUGGESTIONS.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => void sendChat(s)}
+                  disabled={busy}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+
+            <div className="assistant__composer-wrap">
+              <form className="assistant__composer" onSubmit={onSubmit}>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label="Upload screenshots to vault"
+                  title="Upload screenshots to vault"
+                  onClick={() => fileRef.current?.click()}
+                  disabled={busy}
+                >
+                  📎
+                </button>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/*,.png,.jpg,.jpeg,.webp,.gif"
+                  multiple
+                  className="sr-only"
+                  onChange={(e) => {
+                    if (e.target.files?.length) void uploadToVault(e.target.files);
+                    e.target.value = '';
+                  }}
+                />
+                <select
+                  aria-label="Language"
+                  value={lang}
+                  onChange={(e) => setLang(e.target.value)}
+                >
+                  <option value="en">EN</option>
+                  <option value="am">AM</option>
+                  <option value="om">OM</option>
+                  <option value="ti">TI</option>
+                </select>
+                <input
+                  type="text"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder="Ask anything... you're in control"
+                  aria-label="Ask anything about your digital safety"
+                  disabled={busy}
+                />
+                <button
+                  type="button"
+                  className={`icon-btn${listening ? ' is-on' : ''}`}
+                  aria-label={listening ? 'Stop voice input' : 'Voice input'}
+                  onClick={toggleMic}
+                >
+                  🎤
+                </button>
+                <button
+                  type="submit"
+                  className="icon-btn icon-btn--send"
+                  aria-label="Send message"
+                  disabled={busy || !input.trim()}
+                >
+                  ↑
+                </button>
+              </form>
+              <p className="assistant__status" role="status">
+                {status}
+              </p>
+            </div>
+          </div>
+
+          <p className="assistant__footnote">
+            <span aria-hidden>🔒</span>
+            Nothing is sent or shared without your explicit approval. Screenshots
+            go straight into your encrypted vault.
+          </p>
+        </section>
+
+        <aside className="assistant__aside" aria-labelledby="gmail-heading">
+          <div className="assistant__aside-top">
+            <div className="assistant__aside-icon" aria-hidden>
+              ✉
+            </div>
+            <div className="assistant__aside-badges">
+              <span className="badge badge--privacy">Read-only</span>
+              <span className="badge badge--muted">
+                {gmailConnected ? 'Connected' : 'Disconnected'}
+              </span>
+            </div>
+          </div>
+          <h2 id="gmail-heading">Email Security Check</h2>
+          <p>
+            Read-only permission lets you review suspicious logins. Accessed only
+            after you consent.
+          </p>
+          {!gmailConnected ? (
+            <button
+              type="button"
+              className="btn btn--ghost"
+              style={{ width: '100%', justifyContent: 'center' }}
+              onClick={() => setGmailConnected(true)}
+            >
+              Connect Gmail &amp; Permissions
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="btn btn--soft"
+              style={{ width: '100%', justifyContent: 'center' }}
+              onClick={() => setGmailConnected(false)}
+            >
+              Disconnect Gmail
+            </button>
+          )}
+          <div className="alert-sample">
+            <div className="assistant__aside-top">
+              <span className="badge badge--muted">Sample alert</span>
+              <span className="badge">Fictional</span>
+            </div>
+            <div className="alert-sample__row">
+              <div>
+                <strong>Unrecognized sign-in</strong>
+                <span>Chrome · Addis Ababa</span>
+              </div>
+              <Link to={WebRoutes.settings} className="btn btn--soft">
+                Review
+              </Link>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <dialog ref={passDialogRef} className="dialog">
+        <h2>Set a vault password</h2>
+        <p>
+          Screenshots are encrypted on your device before they enter the vault.
+          This password stays on this device.
+        </p>
+        <input
+          type="password"
+          minLength={6}
+          placeholder="At least 6 characters"
+          value={passDraft}
+          onChange={(e) => setPassDraft(e.target.value)}
+        />
+        <div className="btn-row" style={{ justifyContent: 'flex-end' }}>
+          <button
+            type="button"
+            className="btn btn--soft"
+            onClick={() => {
+              pendingFilesRef.current = null;
+              passDialogRef.current?.close();
+              setStatus('Upload cancelled');
+            }}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="btn btn--primary"
+            onClick={() => {
+              if (passDraft.trim().length < 6) return;
+              setPass(passDraft.trim());
+              passDialogRef.current?.close();
+              const files = pendingFilesRef.current;
+              pendingFilesRef.current = null;
+              if (files?.length) void uploadToVault(files);
+            }}
+          >
+            Save &amp; upload
+          </button>
+        </div>
+      </dialog>
+    </div>
   );
 }

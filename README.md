@@ -51,7 +51,8 @@ npm run dev:api
 npm run dev:web
 ```
 
-Web: http://localhost:5173 · API: http://localhost:8787/api/health
+Web: http://localhost:5173 · API: http://localhost:8787/api/health  
+Demo assistant UI (static): http://localhost:8787/ and http://localhost:8787/assistant
 
 ## Story spine (demo)
 

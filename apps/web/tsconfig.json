@@ -15,9 +15,8 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "baseUrl": ".",
     "paths": {
-      "@biruh-enat/shared": ["../../packages/shared/src/index.ts"]
+      "@biruh-enat/shared": ["./../../packages/shared/src/index.ts"]
     }
   },
   "include": ["src"]
