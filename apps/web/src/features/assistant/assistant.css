@@ -380,6 +380,11 @@
   flex-shrink: 0;
 }
 
+.icon-btn__svg {
+  display: block;
+  flex-shrink: 0;
+}
+
 .icon-btn:hover,
 .icon-btn.is-on {
   background: var(--color-lavender);

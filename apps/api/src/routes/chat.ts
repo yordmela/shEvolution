@@ -22,7 +22,12 @@ export function chatRouter(llm: LLMProvider): Router {
           ?.content || "";
 
       const chunks = await retrieveLaw(llm, String(lastUser));
-      const system = p1GbvAssistant(lang, formatLawContext(chunks));
+      const priorAssistant = messages.filter(
+        (m: { role?: string }) => m.role === "assistant",
+      ).length;
+      const system = p1GbvAssistant(lang, formatLawContext(chunks), {
+        isFirstReply: priorAssistant === 0,
+      });
       const citations = citationsFrom(chunks);
 
       const wantsSse =

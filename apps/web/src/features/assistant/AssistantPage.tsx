@@ -20,12 +20,16 @@ import './assistant.css';
 
 const PASS_KEY = 'shevolution_vault_pass';
 const LIVE_KEY = 'shevolution_live_talk';
+const LANG_KEY = 'shevolution_lang';
+
+/** Wait this long after she stops talking before sending (lets her finish). */
+const SPEECH_END_MS = 1600;
 
 const SUGGESTIONS = [
-  'What can I do about online harassment?',
-  'How can I protect my social accounts?',
-  'What does Ethiopian law say about this?',
-  'How can I preserve digital evidence?',
+  'Help me plan my day',
+  'What privacy tips should I know?',
+  'Can you explain GBV support options?',
+  'What does Ethiopian law say about online rights?',
 ];
 
 const LANG_BCP47: Record<string, string> = {
@@ -33,6 +37,21 @@ const LANG_BCP47: Record<string, string> = {
   am: 'am-ET',
   om: 'om-ET',
   ti: 'ti-ET',
+};
+
+/** STT engine langs — browsers often lack om/ti; use best available fallback. */
+const STT_LANG: Record<string, string> = {
+  en: 'en-US',
+  am: 'am-ET',
+  om: 'en-US', // Latin Oromo; Chrome rarely supports om-ET
+  ti: 'am-ET', // Ge'ez script STT via Amharic engine
+};
+
+const LANG_LABEL: Record<string, string> = {
+  en: 'English',
+  am: 'አማርኛ',
+  om: 'Afaan Oromoo',
+  ti: 'ትግርኛ',
 };
 
 type ThreadItem =
@@ -83,11 +102,21 @@ export function AssistantPage() {
   const passDialogRef = useRef<HTMLDialogElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const pendingFilesRef = useRef<File[] | null>(null);
+  const speechBufferRef = useRef('');
+  const speechTimerRef = useRef<number | null>(null);
+  const ignoreSpeechRef = useRef(false);
 
-  const [lang, setLang] = useState('en');
+  const [lang, setLang] = useState(() => {
+    const saved = localStorage.getItem(LANG_KEY) || 'en';
+    return LANG_BCP47[saved] ? saved : 'en';
+  });
+  const langRef = useRef(lang);
+  langRef.current = lang;
   const [input, setInput] = useState('');
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
+  const busyRef = useRef(busy);
+  busyRef.current = busy;
   const [listening, setListening] = useState(false);
   /** Live talk: auto-speak replies + mic continues after she finishes speaking */
   const [liveTalk, setLiveTalk] = useState(
@@ -103,7 +132,7 @@ export function AssistantPage() {
     {
       id: 'welcome',
       kind: 'assistant',
-      text: "Hi sister — welcome. This space is yours. Ask about privacy, accounts, your rights, or anything you want to learn. You're in charge. If something hard happened and you want to talk about it, I'm here for that too — no pressure.",
+      text: "Hi sister — I'm your daily assistant. Ask me anything: your day, questions, privacy, or GBV-related info when you need it. You've got this.",
       time: nowLabel(),
     },
   ]);
@@ -121,17 +150,75 @@ export function AssistantPage() {
     });
   }, [items, busy]);
 
+  const langBootRef = useRef(true);
+  useEffect(() => {
+    localStorage.setItem(LANG_KEY, lang);
+    if (langBootRef.current) {
+      langBootRef.current = false;
+      return;
+    }
+    // Restart mic with the new STT language if she was listening
+    const wasListening = Boolean(recognitionRef.current);
+    if (recognitionRef.current) {
+      ignoreSpeechRef.current = true;
+      try {
+        recognitionRef.current.stop();
+      } catch {
+        /* ignore */
+      }
+      recognitionRef.current = null;
+      setListening(false);
+    }
+    setStatus(`Language: ${LANG_LABEL[lang] || lang}`);
+    if (wasListening && liveTalkRef.current) {
+      window.setTimeout(() => {
+        ignoreSpeechRef.current = false;
+        startListening({ fromLiveLoop: true });
+      }, 350);
+    }
+  }, [lang]);
+
+  function clearSpeechTimer() {
+    if (speechTimerRef.current != null) {
+      window.clearTimeout(speechTimerRef.current);
+      speechTimerRef.current = null;
+    }
+  }
+
+  function flushSpeechBuffer(reason: 'silence' | 'stop') {
+    clearSpeechTimer();
+    const text = speechBufferRef.current.trim();
+    speechBufferRef.current = '';
+    if (!text || busyRef.current) return;
+    setInput('');
+    setStatus(reason === 'silence' ? 'Got it…' : 'Sending…');
+    void sendChat(text);
+  }
+
   async function speak(text: string, { resumeMic = false } = {}) {
     if (!liveTalkRef.current || !text) return;
     try {
+      // Don't capture TTS echo as her speech
+      ignoreSpeechRef.current = true;
+      recognitionRef.current?.stop();
       setStatus('Speaking…');
-      const result = await speakText(text, lang);
-      setStatus(result.note || (liveTalkRef.current ? 'Live talk on — tap mic or just speak after me' : ''));
+      const result = await speakText(text, langRef.current);
+      setStatus(
+        result.note ||
+          (liveTalkRef.current
+            ? 'Live talk on — take your time, then pause when done'
+            : ''),
+      );
       if (resumeMic && liveTalkRef.current) {
-        // Brief pause then open mic for continuous conversation
-        window.setTimeout(() => startListening({ fromLiveLoop: true }), 400);
+        window.setTimeout(() => {
+          ignoreSpeechRef.current = false;
+          startListening({ fromLiveLoop: true });
+        }, 700);
+      } else {
+        ignoreSpeechRef.current = false;
       }
     } catch (err) {
+      ignoreSpeechRef.current = false;
       const msg =
         err instanceof Error
           ? err.message
@@ -170,13 +257,21 @@ export function AssistantPage() {
     setHistory(nextHistory);
 
     try {
+      const contextBits = [
+        'Keep replies concise and empowering. You are her daily assistant first.',
+        vaultCount > 0
+          ? `She has ${vaultCount} saved screenshot(s) available if she asks about evidence.`
+          : '',
+      ]
+        .filter(Boolean)
+        .join(' ');
       const res = await postChat({
-        lang,
+        lang: langRef.current,
         messages: [
           ...nextHistory.slice(-12),
           {
             role: 'user',
-            content: `[Context: Vault has ${vaultCount} encrypted screenshot(s). Keep replies concise. Offer court PDF only when user has evidence.]`,
+            content: `[Context: ${contextBits}]`,
           },
         ],
       });
@@ -457,47 +552,105 @@ export function AssistantPage() {
     void sendChat(input);
   }
 
-  function toggleMic() {
+  function startListening({ fromLiveLoop = false } = {}) {
     const SR =
       window.SpeechRecognition ||
       (window as unknown as { webkitSpeechRecognition?: typeof SpeechRecognition })
         .webkitSpeechRecognition;
     if (!SR) {
-      setStatus('Voice input isn’t supported in this browser. Try Chrome or Edge.');
+      setStatus('Live talk needs Chrome or Edge for the microphone.');
       return;
     }
-    if (listening && recognitionRef.current) {
-      recognitionRef.current.stop();
-      return;
+    if (recognitionRef.current) {
+      if (!fromLiveLoop) {
+        // Second tap = done speaking → send what we have
+        ignoreSpeechRef.current = false;
+        try {
+          recognitionRef.current.stop();
+        } catch {
+          /* ignore */
+        }
+        flushSpeechBuffer('stop');
+        return;
+      }
+      try {
+        recognitionRef.current.stop();
+      } catch {
+        /* ignore */
+      }
+      recognitionRef.current = null;
     }
-    stopSpeaking();
+    if (!fromLiveLoop) stopSpeaking();
+    speechBufferRef.current = '';
+    clearSpeechTimer();
+
+    const code = langRef.current;
     const rec = new SR();
     recognitionRef.current = rec;
-    rec.continuous = false;
+    // continuous + silence debounce so she can finish full sentences
+    rec.continuous = true;
     rec.interimResults = true;
-    rec.lang = LANG_BCP47[lang] || 'en-US';
+    rec.lang = STT_LANG[code] || LANG_BCP47[code] || 'en-US';
     rec.onstart = () => {
       setListening(true);
-      setStatus('Listening… speak now');
+      setStatus('Listening… pause when you finish (or tap mic)');
     };
     rec.onend = () => {
       setListening(false);
-      setStatus((s) => (s === 'Listening… speak now' ? '' : s));
+      recognitionRef.current = null;
+      // If she paused long enough we already flushed; otherwise keep buffer visible
+      if (!busyRef.current && speechBufferRef.current.trim() && !speechTimerRef.current) {
+        // Engine ended early — schedule send so she still gets a turn
+        speechTimerRef.current = window.setTimeout(
+          () => flushSpeechBuffer('silence'),
+          400,
+        );
+      } else if (liveTalkRef.current && !busyRef.current && !ignoreSpeechRef.current) {
+        setStatus((s) =>
+          s.startsWith('Listening') ? 'Live talk on — tap mic to speak' : s,
+        );
+      }
     };
     rec.onerror = (ev: SpeechRecognitionErrorEvent) => {
       setListening(false);
+      if (ev.error === 'aborted' || ev.error === 'no-speech') {
+        if (fromLiveLoop) {
+          setStatus('Live talk on — tap mic when you want to speak');
+        }
+        return;
+      }
+      if (ev.error === 'language-not-supported') {
+        setStatus(
+          `Mic doesn’t support ${LANG_LABEL[code] || code} speech input well — try EN or AM, or type instead.`,
+        );
+        return;
+      }
       setStatus(`Voice error: ${ev.error}`);
     };
     rec.onresult = (ev: SpeechRecognitionEvent) => {
+      if (ignoreSpeechRef.current || busyRef.current) return;
       let interim = '';
-      let finalText = '';
+      let finals = '';
       for (let i = ev.resultIndex; i < ev.results.length; i++) {
         const r = ev.results[i];
-        if (r?.isFinal) finalText += r[0]?.transcript ?? '';
-        else interim += r?.[0]?.transcript ?? '';
+        const piece = r?.[0]?.transcript ?? '';
+        if (r?.isFinal) finals += piece;
+        else interim += piece;
       }
-      if (interim) setInput(interim);
-      if (finalText.trim()) void sendChat(finalText.trim());
+      if (finals) {
+        speechBufferRef.current = `${speechBufferRef.current} ${finals}`.replace(
+          /\s+/g,
+          ' ',
+        ).trim();
+      }
+      const draft = [speechBufferRef.current, interim].filter(Boolean).join(' ');
+      if (draft) setInput(draft);
+      // Reset silence timer on every chunk so she can keep talking
+      clearSpeechTimer();
+      speechTimerRef.current = window.setTimeout(
+        () => flushSpeechBuffer('silence'),
+        SPEECH_END_MS,
+      );
     };
     try {
       rec.start();
@@ -506,12 +659,39 @@ export function AssistantPage() {
     }
   }
 
-  function toggleSpeak() {
-    const next = !speakOn;
-    setSpeakOn(next);
-    localStorage.setItem(SPEAK_KEY, next ? '1' : '0');
-    if (!next) stopSpeaking();
-    else void speak('Voice replies are on.');
+  function toggleMic() {
+    startListening();
+  }
+
+  function toggleLiveTalk() {
+    const next = !liveTalk;
+    setLiveTalk(next);
+    localStorage.setItem(LIVE_KEY, next ? '1' : '0');
+    if (!next) {
+      ignoreSpeechRef.current = true;
+      clearSpeechTimer();
+      speechBufferRef.current = '';
+      stopSpeaking();
+      recognitionRef.current?.stop();
+      setStatus('');
+      return;
+    }
+    void (async () => {
+      ignoreSpeechRef.current = true;
+      const intro: Record<string, string> = {
+        en: 'Live talk is on. Take your time speaking, then pause when you are done.',
+        am: 'ቀጥታ ንግግር በርቷል። በእርጋታ ተናገሪ፣ ስትጨርሲ ቆይ።',
+        om: 'Live talk is on. Take your time speaking, then pause when you are done.',
+        ti: 'ቀጥታ ዝርርብ ተኸፊቱ። ብቐስ ተዛረቢ፣ ምስ ወደእኪ ኣቁሚ።',
+      };
+      const code = langRef.current;
+      await speakText(intro[code] || intro.en!, code).catch(() => undefined);
+      setStatus('Live talk on — speak, then pause when finished');
+      window.setTimeout(() => {
+        ignoreSpeechRef.current = false;
+        startListening({ fromLiveLoop: true });
+      }, 500);
+    })();
   }
 
   return (
@@ -522,9 +702,9 @@ export function AssistantPage() {
             ✦
           </div>
           <div>
-            <h1 id="welcome-heading">Hi sister — I&apos;m here with you.</h1>
+            <h1 id="welcome-heading">Hi sister — you&apos;ve got this.</h1>
             <p className="assistant__tagline">
-              You&apos;re safe here. Ask anything. You&apos;re in control.
+              Your daily assistant. Here when you need me.
             </p>
           </div>
         </div>
@@ -535,15 +715,13 @@ export function AssistantPage() {
           </div>
           <button
             type="button"
-            className="btn btn--ghost"
-            onClick={toggleSpeak}
-            aria-pressed={speakOn}
+            className={`btn ${liveTalk ? 'btn--primary' : 'btn--ghost'}`}
+            onClick={toggleLiveTalk}
+            aria-pressed={liveTalk}
+            title="Hear replies out loud and talk with the mic"
           >
-            {speakOn ? 'Voice on' : 'Voice off'}
+            {liveTalk ? '● Live talk on' : 'Live talk'}
           </button>
-          <span className="assistant__chip-quiet">
-            {vaultCount ? `${vaultCount} in vault` : 'Vault empty'}
-          </span>
         </div>
       </section>
 
@@ -661,17 +839,6 @@ export function AssistantPage() {
                           >
                             Download
                           </a>
-                          <button
-                            type="button"
-                            className="btn btn--soft"
-                            onClick={() =>
-                              void speak(
-                                `Your court evidence PDF is ready. ${item.summary}`,
-                              )
-                            }
-                          >
-                            Read summary
-                          </button>
                         </div>
                         <span className="msg__time">{item.time}</span>
                       </div>
@@ -687,13 +854,6 @@ export function AssistantPage() {
                     <div>
                       <div className="msg__bubble">
                         <p>{item.text}</p>
-                        <button
-                          type="button"
-                          className="btn btn--tiny"
-                          onClick={() => void speak(item.text)}
-                        >
-                          Listen
-                        </button>
                         {item.citations?.length ? (
                           <details className="cite">
                             <summary>
@@ -784,12 +944,18 @@ export function AssistantPage() {
                 <select
                   aria-label="Language"
                   value={lang}
-                  onChange={(e) => setLang(e.target.value)}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    stopSpeaking();
+                    clearSpeechTimer();
+                    speechBufferRef.current = '';
+                    setLang(next);
+                  }}
                 >
-                  <option value="en">EN</option>
-                  <option value="am">AM</option>
-                  <option value="om">OM</option>
-                  <option value="ti">TI</option>
+                  <option value="en">EN — English</option>
+                  <option value="am">AM — አማርኛ</option>
+                  <option value="om">OM — Afaan Oromoo</option>
+                  <option value="ti">TI — ትግርኛ</option>
                 </select>
                 <input
                   type="text"
@@ -802,10 +968,36 @@ export function AssistantPage() {
                 <button
                   type="button"
                   className={`icon-btn${listening ? ' is-on' : ''}`}
-                  aria-label={listening ? 'Stop voice input' : 'Voice input'}
-                  onClick={toggleMic}
+                  aria-label={
+                    listening
+                      ? 'Stop listening'
+                      : liveTalk
+                        ? 'Your turn — speak'
+                        : 'Start talking'
+                  }
+                  title={
+                    liveTalk
+                      ? 'Live talk: tap to speak'
+                      : 'Turn on Live talk for spoken replies'
+                  }
+                  onClick={() => {
+                    if (!liveTalk) {
+                      toggleLiveTalk();
+                      return;
+                    }
+                    toggleMic();
+                  }}
                 >
-                  🎤
+                  <svg
+                    className="icon-btn__svg"
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    aria-hidden
+                    fill="currentColor"
+                  >
+                    <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z" />
+                  </svg>
                 </button>
                 <button
                   type="submit"
@@ -832,7 +1024,15 @@ export function AssistantPage() {
         <aside className="assistant__aside" aria-labelledby="gmail-heading">
           <div className="assistant__aside-top">
             <div className="assistant__aside-icon" aria-hidden>
-              ✉
+              <svg
+                className="icon-btn__svg"
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="currentColor"
+              >
+                <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z" />
+              </svg>
             </div>
             <div className="assistant__aside-badges">
               <span className="badge badge--privacy">Read-only</span>
