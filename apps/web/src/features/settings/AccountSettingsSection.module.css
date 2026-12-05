@@ -1,0 +1,134 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.heading h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.heading p,
+.card > p,
+.signOutCard p {
+  margin: 5px 0 0;
+  color: #777;
+  font-size: 0.9rem;
+}
+
+.icon {
+  font-size: 1.5rem;
+}
+
+.card,
+.signOutCard {
+  padding: 20px;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.accountRow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+
+.label {
+  color: #777;
+  font-size: 0.85rem;
+}
+
+.accountRow strong {
+  font-size: 0.95rem;
+}
+
+.accountId {
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.divider {
+  height: 1px;
+  margin: 15px 0;
+  background: #eaeaea;
+}
+
+.card h3,
+.signOutCard h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.form input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #d8d8d8;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.form button,
+.signOutCard button {
+  width: fit-content;
+  padding: 11px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #292929;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.form button:disabled,
+.signOutCard button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.signOutCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.error {
+  color: #b42318;
+}
+
+.success {
+  color: #16803c;
+}
+
+@media (max-width: 600px) {
+  .signOutCard {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

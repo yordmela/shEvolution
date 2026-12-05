@@ -1,0 +1,252 @@
+.page {
+  width: min(100%, 760px);
+  margin: 0 auto;
+  padding: 32px 24px 48px;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  margin-bottom: 28px;
+}
+
+.backLink:hover {
+  text-decoration: underline;
+}
+
+.header {
+  margin-bottom: 22px;
+}
+
+.eyebrow {
+  color: var(--color-primary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  margin-bottom: 8px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: clamp(26px, 5vw, 34px);
+  letter-spacing: -0.8px;
+}
+
+.header p {
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 8px 0 0;
+}
+
+.infoBanner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 17px;
+  background: var(--color-lavender);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-lg);
+}
+
+.infoIcon {
+  color: var(--color-primary);
+  font-size: 22px;
+}
+
+.infoBanner h2 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.infoBanner p {
+  margin: 5px 0 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.section {
+  margin-top: 30px;
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 13px;
+}
+
+.sectionHeading h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.sectionHeading p {
+  margin: 5px 0 0;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.selectAll {
+  padding: 7px 11px;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-full);
+  background: white;
+  color: var(--color-primary);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.categoryList {
+  display: grid;
+  gap: 10px;
+}
+
+.category {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 16px;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-lg);
+  background: white;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.categorySelected {
+  border-color: var(--color-primary);
+  background: #fbf9ff;
+}
+
+.categoryIcon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--color-lavender);
+  color: var(--color-primary);
+  font-size: 20px;
+}
+
+.categoryText {
+  display: grid;
+  flex: 1;
+  gap: 5px;
+  min-width: 0;
+}
+
+.categoryText strong {
+  font-size: 13px;
+}
+
+.categoryText > span {
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.category input,
+.consentLabel input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.consentCard {
+  margin-top: 22px;
+  padding: 17px;
+  background: var(--color-surface-low);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-lg);
+}
+
+.consentLabel {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+  color: var(--color-on-surface);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.consentLabel input {
+  margin-top: 2px;
+}
+
+.notice {
+  margin-top: 18px;
+  padding: 15px;
+  border: 1px solid #ead9b8;
+  border-radius: var(--radius-md);
+  background: #fffaf0;
+  color: #76531d;
+}
+
+.notice strong {
+  font-size: 12px;
+}
+
+.notice p {
+  margin: 5px 0 0;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.exportButton {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 20px;
+  padding: 15px 18px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.exportButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.footerNote {
+  margin-top: 12px;
+  color: var(--color-muted);
+  font-size: 11px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+@media (max-width: 520px) {
+  .page {
+    padding: 24px 16px 36px;
+  }
+
+  .category {
+    padding: 13px;
+    gap: 10px;
+  }
+
+  .categoryIcon {
+    flex-basis: 36px;
+    height: 36px;
+  }
+}

@@ -25,6 +25,7 @@ import { nciiRouter } from "./routes/ncii.js";
 import { oauthRouter } from "./routes/oauth.js";
 import { takedownRouter } from "./routes/takedown.js";
 import { ttsRouter } from "./routes/tts.js";
+import { privacyRouter } from "./routes/privacy.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(__dirname, "../public");
@@ -36,6 +37,7 @@ setLLMProvider(llm);
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json({ limit: "2mb" }));
 app.use(express.static(publicDir));
+app.use("/api", privacyRouter);
 
 app.get("/api/health", (_req, res) => {
   res.json({

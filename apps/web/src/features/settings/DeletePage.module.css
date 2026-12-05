@@ -1,0 +1,266 @@
+.page {
+  width: min(100%, 760px);
+  margin: 0 auto;
+  padding: 32px 24px 48px;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 28px;
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.backLink:hover {
+  text-decoration: underline;
+}
+
+.header {
+  margin-bottom: 22px;
+}
+
+.eyebrow {
+  margin-bottom: 8px;
+  color: var(--color-danger);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: clamp(26px, 5vw, 34px);
+  letter-spacing: -0.8px;
+}
+
+.header p {
+  margin: 8px 0 0;
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.warningBanner {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 17px;
+  border: 1px solid #edc7c7;
+  border-radius: var(--radius-lg);
+  background: #fff2f2;
+}
+
+.warningIcon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #f9dddd;
+  color: var(--color-danger);
+  font-weight: 800;
+}
+
+.warningBanner h2 {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: 14px;
+}
+
+.warningBanner p {
+  margin: 5px 0 0;
+  color: #754343;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.section {
+  margin-top: 30px;
+}
+
+.section > h2,
+.confirmCard h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.sectionDescription,
+.confirmCard > p {
+  margin: 6px 0 14px;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.categoryList {
+  display: grid;
+  gap: 10px;
+}
+
+.category {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 16px;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-lg);
+  background: white;
+  cursor: pointer;
+}
+
+.categorySelected {
+  border-color: var(--color-danger);
+  background: #fffafa;
+}
+
+.categoryIcon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #fff0f0;
+  color: var(--color-danger);
+  font-size: 20px;
+}
+
+.categoryText {
+  display: grid;
+  flex: 1;
+  gap: 5px;
+  min-width: 0;
+}
+
+.categoryText strong {
+  font-size: 13px;
+}
+
+.categoryText > span {
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.category input,
+.deleteAllCard input,
+.confirmLabel input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: var(--color-danger);
+  cursor: pointer;
+}
+
+.deleteAllCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  margin-top: 18px;
+  padding: 17px;
+  border: 1px solid #e5aaaa;
+  border-radius: var(--radius-lg);
+  background: #fff5f5;
+  cursor: pointer;
+}
+
+.deleteAllCard span {
+  display: grid;
+  gap: 5px;
+}
+
+.deleteAllCard strong {
+  color: var(--color-danger);
+  font-size: 13px;
+}
+
+.deleteAllCard span span {
+  color: #754343;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.confirmCard {
+  margin-top: 20px;
+  padding: 17px;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-lg);
+  background: white;
+}
+
+.confirmLabel {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  color: var(--color-on-surface);
+  font-size: 12px;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+.notice {
+  margin-top: 18px;
+  padding: 15px;
+  border: 1px solid #edc7c7;
+  border-radius: var(--radius-md);
+  background: #fff2f2;
+  color: var(--color-danger);
+}
+
+.notice strong {
+  font-size: 12px;
+}
+
+.notice p {
+  margin: 5px 0 0;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.deleteButton {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 20px;
+  padding: 15px 18px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-danger);
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.deleteButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.footerNote {
+  margin-top: 12px;
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  .page {
+    padding: 24px 16px 36px;
+  }
+
+  .category {
+    gap: 10px;
+    padding: 13px;
+  }
+
+  .categoryIcon {
+    flex-basis: 36px;
+    height: 36px;
+  }
+}

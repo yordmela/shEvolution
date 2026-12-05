@@ -1,0 +1,301 @@
+.page {
+  width: min(100%, 760px);
+  margin: 0 auto;
+  padding: 32px 24px 48px;
+}
+
+.header {
+  margin-bottom: 24px;
+}
+
+.eyebrow {
+  color: var(--color-primary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  margin-bottom: 8px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: clamp(26px, 5vw, 34px);
+  font-weight: 750;
+  letter-spacing: -0.8px;
+}
+
+.header p,
+.sectionHeading p {
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 8px 0 0;
+}
+
+.privacyBanner {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px;
+  margin-bottom: 30px;
+  background: var(--color-privacy-container);
+  border: 1px solid var(--color-privacy-border);
+  border-radius: var(--radius-lg);
+}
+
+.bannerIcon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: white;
+  color: var(--color-privacy);
+  font-size: 23px;
+}
+
+.privacyBanner h2 {
+  margin: 0;
+  color: var(--color-on-privacy-container);
+  font-size: 15px;
+}
+
+.privacyBanner p {
+  margin: 5px 0 0;
+  color: var(--color-on-privacy-container);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.section {
+  margin-top: 28px;
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 13px;
+}
+
+.sectionIcon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  height: 38px;
+  color: var(--color-primary);
+  background: var(--color-lavender);
+  border-radius: 12px;
+  font-size: 20px;
+}
+
+.sectionHeading h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.sectionHeading p {
+  margin-top: 3px;
+  font-size: 12px;
+}
+
+.settingsCard,
+.actionCard {
+  background: var(--color-surface-lowest);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.settingRow {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 18px;
+}
+
+.settingIcon,
+.actionIcon,
+.deleteIcon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--color-lavender);
+  color: var(--color-primary);
+  font-size: 19px;
+}
+
+.settingContent,
+.actionContent {
+  flex: 1;
+  min-width: 0;
+}
+
+.settingContent h3,
+.retention h3,
+.actionContent h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.settingContent p,
+.retention p,
+.actionContent p {
+  margin: 5px 0 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.statusLabel {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 4px 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-low);
+  color: var(--color-muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.cardDivider {
+  height: 1px;
+  margin: 0 18px;
+  background: var(--color-outline-variant);
+}
+
+.switch {
+  position: relative;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 25px;
+  padding: 3px;
+  border: 0;
+  border-radius: 20px;
+  background: #c9c3d3;
+  transition: background 0.2s ease;
+}
+
+.switch span {
+  display: block;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 18%);
+  transition: transform 0.2s ease;
+}
+
+.switchOn {
+  background: var(--color-primary);
+}
+
+.switchOn span {
+  transform: translateX(19px);
+}
+
+.retention {
+  padding: 18px;
+}
+
+.retentionOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.retentionButton {
+  padding: 9px 13px;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-low);
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.retentionSelected {
+  border-color: var(--color-primary);
+  background: var(--color-lavender);
+  color: var(--color-primary);
+}
+
+.actionCard {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 17px;
+  margin-bottom: 12px;
+}
+
+.actionLink,
+.deleteLink {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.actionLink:hover,
+.deleteLink:hover {
+  text-decoration: underline;
+}
+
+.deleteCard {
+  border-color: #eed5d5;
+}
+
+.deleteIcon {
+  background: #fff0f0;
+  color: var(--color-danger);
+}
+
+.deleteLink {
+  color: var(--color-danger);
+}
+
+.previewNotice {
+  margin-top: 24px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-low);
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+@media (max-width: 520px) {
+  .page {
+    padding: 24px 16px 36px;
+  }
+
+  .settingRow,
+  .actionCard {
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .actionCard {
+    flex-wrap: wrap;
+  }
+
+  .actionContent {
+    flex-basis: calc(100% - 55px);
+  }
+
+  .actionLink,
+  .deleteLink {
+    margin-left: 48px;
+  }
+
+  .retentionButton {
+    flex: 1 1 calc(50% - 8px);
+  }
+}
