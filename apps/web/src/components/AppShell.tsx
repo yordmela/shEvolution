@@ -7,6 +7,7 @@ const primaryNav = [
   { to: WebRoutes.assistant, label: 'Assistant' },
   { to: WebRoutes.exposure, label: 'Exposure' },
   { to: WebRoutes.evidence, label: 'Evidence' },
+  { to: WebRoutes.sos, label: 'Sync' },
   { to: WebRoutes.settings, label: 'Settings' },
 ];
 
@@ -15,6 +16,7 @@ const mobileNav = [
   { to: WebRoutes.assistant, label: 'Assistant', icon: '✦' },
   { to: WebRoutes.exposure, label: 'Exposure', icon: '◎' },
   { to: WebRoutes.evidence, label: 'Evidence', icon: '▣' },
+  { to: WebRoutes.sos, label: 'Sync', icon: '↻' },
   { to: WebRoutes.settings, label: 'Settings', icon: '⚙' },
 ];
 
@@ -247,17 +249,17 @@ const shellCss = `
   inset-inline: 0;
   z-index: 30;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   background: var(--color-surface-lowest);
   border-top: 1px solid var(--color-outline-variant);
-  padding: 0.4rem 0.5rem calc(0.4rem + env(safe-area-inset-bottom));
+  padding: 0.4rem 0.25rem calc(0.4rem + env(safe-area-inset-bottom));
 }
 .shell__mobile-link {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.15rem;
-  padding: 0.35rem 0.25rem;
+  padding: 0.35rem 0.15rem;
   text-decoration: none;
   color: var(--color-muted);
   font-size: 0.7rem;

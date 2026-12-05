@@ -1,0 +1,1068 @@
+/* SOS feature styles — FE-14 / FE-15 / FE-16 · uses tokens from styles/tokens.css */
+
+.sos-page {
+  width: 100%;
+  max-width: 30rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+}
+
+.sos-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Sub-header inside AppShell main */
+.sos-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+}
+
+.sos-header__left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.sos-header__title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--color-secondary);
+  line-height: 1.25;
+}
+
+.sos-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-outline-variant);
+  background: var(--color-surface-lowest);
+  color: var(--color-primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Cards & Banner */
+.sos-banner {
+  background: var(--color-surface-low);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  text-align: center;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--color-muted);
+}
+
+.sos-card {
+  background: var(--color-surface-lowest);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 18px;
+  padding: var(--space-4);
+  box-shadow: var(--shadow-sm);
+}
+
+.sos-card--hero,
+.sos-card--countdown,
+.sos-card--active {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-4);
+}
+
+.sos-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.sos-card__title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.sos-card__title-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sos-demo-caption {
+  margin: 0 0 var(--space-2);
+  font-size: 0.74rem;
+  line-height: 1.35;
+  color: var(--color-muted);
+}
+
+.sos-error-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--color-danger) 28%, transparent);
+  background: color-mix(in srgb, var(--color-danger) 8%, var(--color-surface-lowest));
+}
+
+.sos-error-card__text {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--color-danger);
+}
+
+.sos-row-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.sos-row-card__left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* Hero Sync notes button */
+.sos-sync-halo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 174px;
+  height: 174px;
+  border-radius: var(--radius-full);
+  background: var(--color-lavender);
+}
+
+.sos-sync-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 136px;
+  height: 136px;
+  border-radius: var(--radius-full);
+  border: none;
+  background: linear-gradient(155deg, var(--color-secondary), var(--color-primary));
+  color: var(--color-surface-lowest);
+  cursor: pointer;
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--color-primary) 34%, transparent);
+  transition: transform 0.12s ease;
+}
+
+.sos-sync-btn:active {
+  transform: scale(0.97);
+}
+
+.sos-sync-btn__label {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.sos-hero-caption {
+  margin: 0;
+  max-width: 28ch;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--color-muted);
+}
+
+/* Consent explanation box inside Hero */
+.sos-consent-box {
+  width: 100%;
+  background: var(--color-surface-low);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 14px;
+  padding: var(--space-3);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sos-consent-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sos-consent-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--color-text);
+}
+
+.sos-consent-list__icon {
+  color: var(--color-secondary);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.sos-inline-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-outline-variant);
+}
+
+.sos-inline-toggle__label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.sos-inline-toggle__hint {
+  display: block;
+  font-size: 0.725rem;
+  color: var(--color-muted);
+}
+
+.sos-disclosure {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  text-align: left;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--color-text);
+}
+
+.sos-disclosure__icon {
+  color: var(--color-secondary);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* Location & Circle icons */
+.sos-circle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-full);
+  background: var(--color-lavender);
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.sos-circle-icon--sm {
+  width: 32px;
+  height: 32px;
+}
+
+.sos-meta-label {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+.sos-location-value {
+  margin: 2px 0 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  word-break: break-word;
+}
+
+/* Contacts list in Idle */
+.sos-contact-list,
+.sos-delivery-list,
+.sos-contact-select-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sos-contact-item,
+.sos-delivery-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: 14px;
+  background: var(--color-surface-low);
+  border: 1px solid var(--color-outline-variant);
+}
+
+.sos-contact-item__left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.sos-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-container);
+  color: var(--color-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.sos-contact-item__name {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.sos-contact-item__meta {
+  margin: 2px 0 0;
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+/* Safe Word card */
+.sos-safeword-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sos-safeword-copy__top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sos-muted-copy {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--color-muted);
+}
+
+.sos-placeholder-note {
+  margin: 4px 0 0;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--color-primary);
+}
+
+.sos-empty-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--color-muted);
+}
+
+/* Switch toggle */
+.sos-switch {
+  position: relative;
+  width: 44px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  border: none;
+  padding: 3px;
+  background: var(--color-secondary-tint);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease;
+}
+
+.sos-switch.is-on {
+  background: var(--color-primary);
+}
+
+.sos-switch__thumb {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-lowest);
+  transition: transform 0.15s ease;
+}
+
+.sos-switch.is-on .sos-switch__thumb {
+  transform: translateX(18px);
+}
+
+/* Pills & Buttons */
+.sos-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sos-pill--interactive {
+  border: none;
+  cursor: pointer;
+}
+
+.sos-pill--green {
+  background: var(--color-privacy-container);
+  color: var(--color-on-privacy-container);
+  border: 1px solid var(--color-privacy-border);
+}
+
+.sos-pill--soft {
+  background: var(--color-lavender);
+  color: var(--color-primary);
+}
+
+.sos-pill--solid {
+  background: var(--color-primary);
+  color: var(--color-surface-lowest);
+}
+
+.sos-pill--danger {
+  background: color-mix(in srgb, var(--color-danger) 14%, transparent);
+  color: var(--color-danger);
+}
+
+.sos-pill--muted {
+  background: color-mix(in srgb, var(--color-muted) 14%, transparent);
+  color: var(--color-muted);
+}
+
+.sos-pill--outline {
+  background: var(--color-surface-lowest);
+  border: 1px solid var(--color-outline-variant);
+  color: var(--color-muted);
+}
+
+.sos-soft-btn {
+  border: none;
+  border-radius: var(--radius-full);
+  padding: 8px 14px;
+  background: var(--color-lavender);
+  color: var(--color-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.sos-soft-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.sos-text-link {
+  border: none;
+  background: transparent;
+  padding: 4px 2px;
+  color: var(--color-secondary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sos-primary-pill {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 14px var(--space-4);
+  border-radius: var(--radius-full);
+  border: none;
+  background: linear-gradient(135deg, var(--color-secondary), var(--color-primary));
+  color: var(--color-surface-lowest);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--color-primary) 28%, transparent);
+}
+
+.sos-primary-pill--stop {
+  background: var(--color-danger);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--color-danger) 28%, transparent);
+}
+
+.sos-hero-actions {
+  width: 100%;
+  margin-top: var(--space-1);
+}
+
+.sos-action-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sos-action-note {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--color-muted);
+}
+
+/* Call 7711 action */
+.sos-call-row {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--space-1);
+}
+
+.sos-call-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 9px 18px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-lowest);
+  border: 1px solid var(--color-outline-variant);
+  color: var(--color-primary);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Countdown view */
+.sos-countdown-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-secondary);
+}
+
+.sos-countdown-ring-wrap {
+  position: relative;
+  width: 156px;
+  height: 156px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sos-countdown-svg {
+  transform: rotate(-90deg);
+}
+
+.sos-countdown-track {
+  stroke: var(--color-surface-container);
+}
+
+.sos-countdown-progress {
+  stroke: var(--color-secondary);
+  transition: stroke-dashoffset 0.25s linear;
+}
+
+.sos-countdown-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.sos-countdown-number {
+  font-size: 2.75rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.sos-countdown-unit {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.sos-countdown-copy {
+  margin: 0;
+  max-width: 28ch;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--color-text);
+}
+
+/* Active recording view */
+.sos-card--active.is-recording {
+  border-color: color-mix(in srgb, var(--color-danger) 42%, transparent);
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--color-danger) 12%, transparent);
+}
+
+.sos-status-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-surface-lowest);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.sos-status-banner.is-recording {
+  background: var(--color-danger);
+  color: var(--color-surface-lowest);
+}
+
+.sos-status-banner.is-requesting {
+  background: var(--color-lavender);
+  color: var(--color-primary);
+  border: 1px solid var(--color-outline-variant);
+}
+
+.sos-status-banner.is-stopped {
+  background: var(--color-muted);
+}
+
+.sos-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: currentColor;
+}
+
+.sos-status-dot.is-pulsing {
+  animation: sos-record-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes sos-record-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(1.3);
+  }
+}
+
+.sos-timer-display {
+  margin: 0;
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.sos-active-copy {
+  margin: 0;
+  max-width: 32ch;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--color-text);
+}
+
+.sos-media-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.sos-legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-outline-variant);
+}
+
+.sos-legend-row__label {
+  font-size: 0.72rem;
+  color: var(--color-muted);
+  margin-right: 2px;
+}
+
+.sos-notice-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  background: var(--color-surface-low);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 16px;
+  padding: var(--space-3) var(--space-4);
+}
+
+.sos-notice-card p {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--color-muted);
+}
+
+/* Details view (Location & Contacts) */
+.sos-section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.sos-eyebrow {
+  margin: 0 0 2px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--color-secondary);
+}
+
+.sos-section-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.sos-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.sos-preset-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: var(--space-3) var(--space-2);
+  border-radius: 16px;
+  border: 1.5px solid var(--color-outline-variant);
+  background: var(--color-surface-lowest);
+  cursor: pointer;
+}
+
+.sos-preset-card.is-selected {
+  border-color: var(--color-primary);
+  background: var(--color-lavender);
+}
+
+.sos-preset-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  background: var(--color-lavender);
+  color: var(--color-primary);
+}
+
+.sos-preset-icon.is-selected {
+  background: var(--color-primary);
+  color: var(--color-surface-lowest);
+}
+
+.sos-preset-card__name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.sos-preset-card__state {
+  font-size: 0.72rem;
+  color: var(--color-muted);
+}
+
+.sos-custom-loc {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: var(--space-3);
+}
+
+.sos-field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.sos-passphrase-box {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-outline-variant);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sos-retry-row {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-outline-variant);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.sos-gps-status {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sos-gps-actions {
+  margin-top: var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sos-soft-btn--danger {
+  background: color-mix(in srgb, var(--color-danger) 14%, transparent);
+  color: var(--color-danger);
+}
+
+.sos-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background: var(--color-privacy);
+}
+
+.sos-custom-loc__row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.sos-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-outline-variant);
+  background: var(--color-surface-low);
+  color: var(--color-text);
+  font-size: 0.82rem;
+}
+
+.sos-input:focus {
+  outline: 2px solid color-mix(in srgb, var(--color-secondary) 45%, transparent);
+  outline-offset: 1px;
+}
+
+.sos-shield-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: 12px;
+  background: var(--color-lavender);
+  font-size: 0.76rem;
+  color: var(--color-text);
+}
+
+.sos-contact-select-list {
+  margin-top: var(--space-3);
+}
+
+.sos-contact-select-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 10px 12px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--color-outline-variant);
+  background: var(--color-surface-lowest);
+  cursor: pointer;
+  text-align: left;
+}
+
+.sos-contact-select-row.is-selected {
+  border-color: var(--color-primary);
+}
+
+.sos-contact-select-row:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.sos-contact-select-row__name {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sos-settings-link-btn {
+  margin-top: var(--space-3);
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 11px var(--space-3);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-outline-variant);
+  background: var(--color-surface-low);
+  color: var(--color-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Privacy Sheet Modal */
+.sos-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, var(--color-text) 45%, transparent);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: var(--space-3);
+  z-index: 40;
+}
+
+.sos-modal {
+  width: 100%;
+  max-width: 30rem;
+  background: var(--color-surface-lowest);
+  border-radius: 20px;
+  padding: var(--space-4);
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--color-text) 24%, transparent);
+}
+
+.sos-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.sos-modal__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.sos-modal__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sos-modal__block {
+  padding: var(--space-3);
+  border-radius: 14px;
+  background: var(--color-surface-low);
+  border: 1px solid var(--color-outline-variant);
+}
+
+.sos-modal__block-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-primary);
+  margin-bottom: 6px;
+}
+
+.sos-modal__block-head h3 {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.sos-modal__list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--color-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Dev-only UI preview bar (excluded from production builds) */
+.sos-preview-bar {
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  border-radius: 14px;
+  border: 1px dashed var(--color-outline-variant);
+  background: var(--color-surface-low);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sos-preview-bar__label {
+  margin: 0;
+  font-size: 0.7rem;
+  color: var(--color-muted);
+}
+
+.sos-preview-bar__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sos-preview-chip {
+  border: 1px solid var(--color-outline-variant);
+  background: var(--color-surface-lowest);
+  color: var(--color-primary);
+  border-radius: var(--radius-full);
+  padding: 4px 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sos-preview-chip.is-active {
+  background: var(--color-primary);
+  color: var(--color-surface-lowest);
+  border-color: var(--color-primary);
+}
