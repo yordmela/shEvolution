@@ -21,6 +21,10 @@ export const config = {
   moderation: {
     threshold: Number(process.env.MODERATION_THRESHOLD || 0.5),
   },
+  supabase: {
+    url: req("SUPABASE_URL"),
+    anonKey: req("SUPABASE_ANON_KEY"),
+  },
   /** Google Cloud Text-to-Speech API key (optional). Demo falls back to translate TTS. */
   googleTtsApiKey: req("GOOGLE_TTS_API_KEY"),
   webOrigin: req("WEB_ORIGIN", "http://localhost:5173"),
@@ -45,6 +49,9 @@ export function googleOAuthConfigured(): boolean {
 
 export function geminiReady(): boolean {
   return Boolean(config.gemini.apiKey) || config.demoMode;
+}
+export function supabaseReady(): boolean {
+  return Boolean(config.supabase.url && config.supabase.anonKey);
 }
 
 export function moderationReady(): boolean {
