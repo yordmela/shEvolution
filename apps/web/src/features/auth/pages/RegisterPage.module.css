@@ -1,0 +1,183 @@
+.register {
+  width: 100%;
+}
+
+.heading {
+  margin-bottom: 30px;
+}
+
+.welcome {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.heading h2 {
+  margin: 0 0 12px;
+  color: var(--color-on-surface);
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+}
+
+.heading p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.field label {
+  color: var(--color-on-surface);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  min-height: 58px;
+  padding: 0 18px;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 13px;
+  background: #ffffff;
+  color: var(--color-on-surface);
+  font-size: 15px;
+  outline: none;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.field input::placeholder {
+  color: #9990aa;
+}
+
+.field input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgb(109 40 217 / 10%);
+}
+
+.passwordInput {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.passwordInput input {
+  padding-right: 75px;
+}
+
+.showPassword {
+  position: absolute;
+  right: 16px;
+  border: none;
+  background: transparent;
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.helperText {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.submitButton {
+  width: 100%;
+  min-height: 60px;
+  margin-top: 5px;
+  border: none;
+  border-radius: 13px;
+  background: var(--color-primary);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+
+.submitButton:hover {
+  background: var(--color-primary-container);
+  transform: translateY(-1px);
+}
+
+.submitButton:focus-visible,
+.showPassword:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.loginPrompt {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 30px;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.loginPrompt a {
+  color: var(--color-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.loginPrompt a:hover {
+  text-decoration: underline;
+}
+
+.securityNote {
+  margin: 42px 0 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-outline-variant);
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.errorMessage {
+  padding: 12px 14px;
+  border: 1px solid #e8b8b8;
+  border-radius: 10px;
+  background: #fff1f1;
+  color: var(--color-danger);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (max-width: 480px) {
+  .heading h2 {
+    font-size: 27px;
+  }
+
+  .field input {
+    min-height: 54px;
+  }
+
+  .submitButton {
+    min-height: 55px;
+  }
+
+  .securityNote {
+    margin-top: 30px;
+  }
+}
