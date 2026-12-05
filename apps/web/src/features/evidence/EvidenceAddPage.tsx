@@ -9,8 +9,8 @@ export function EvidenceAddPage() {
     <section className="evidence-stack" aria-labelledby="evidence-add-title">
       <div className="evidence-section-heading">
         <div>
-          <p className="evidence-page__eyebrow">FE-11 foundation</p>
-          <h2 id="evidence-add-title">Add a selected item</h2>
+          <p className="evidence-page__eyebrow">FE-11 · choose carefully</p>
+          <h2 id="evidence-add-title">Add Evidence</h2>
         </div>
         <Link className="evidence-button evidence-button--quiet" to={EvidenceRoutes.root}>
           Back to vault
@@ -25,7 +25,7 @@ export function EvidenceAddPage() {
           </li>
           <li>
             <strong>Encrypt on device</strong>
-            <span>Your passphrase will remain in this browser.</span>
+            <span>Encrypted before upload. Plaintext stays on your device.</span>
           </li>
           <li>
             <strong>Review metadata</strong>
@@ -39,7 +39,7 @@ export function EvidenceAddPage() {
             checked={consent}
             onChange={(event) => setConsent(event.target.checked)}
           />
-          <span>I choose the items for this vault action.</span>
+          <span>I choose the items for this vault action and consent to encrypt and upload them.</span>
         </label>
 
         <div className="evidence-dropzone" aria-live="polite">
@@ -48,7 +48,7 @@ export function EvidenceAddPage() {
           </span>
           <strong>File selection shell</strong>
           <span>
-            Encryption and upload wiring will be connected in the next FE-11 step.
+            The file picker and upload wiring will connect in the next FE-11 step. No plaintext is shown here.
           </span>
           <button className="evidence-button evidence-button--primary" type="button" disabled={!consent}>
             Continue to file selection

@@ -1,19 +1,71 @@
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { EvidenceRoutes } from '@biruh-enat/shared';
-import { MOCK_EVIDENCE } from './EvidencePage';
+import { EvidenceRoutes, type EvidenceMetadata } from '@biruh-enat/shared';
+import { EVIDENCE_SOURCE_LABELS, evidenceRepository } from './evidenceRepository';
 
 export function EvidenceDetailPage() {
   const { id } = useParams();
-  const item = MOCK_EVIDENCE.find((candidate) => candidate.id === id);
+  const [item, setItem] = useState<EvidenceMetadata>();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
-  if (!item) {
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError(false);
+
+    if (!id) {
+      setLoading(false);
+      setError(true);
+      return () => {
+        active = false;
+      };
+    }
+
+    void evidenceRepository
+      .get(id)
+      .then((nextItem) => {
+        if (active) setItem(nextItem);
+      })
+      .catch(() => {
+        if (active) setError(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  if (loading) {
     return (
-      <section className="evidence-panel">
-        <h2>Item not found</h2>
-        <p>This synthetic demo item is not available.</p>
-        <Link className="evidence-button evidence-button--primary" to={EvidenceRoutes.root}>
-          Return to vault
-        </Link>
+      <section className="evidence-state" role="status" aria-live="polite">
+        <span className="evidence-state__mark" aria-hidden>
+          …
+        </span>
+        <div>
+          <h2>Loading item metadata…</h2>
+          <p>No plaintext preview is opened automatically.</p>
+        </div>
+      </section>
+    );
+  }
+
+  if (error || !item) {
+    return (
+      <section className="evidence-state evidence-state--error" role="alert">
+        <span className="evidence-state__mark" aria-hidden>
+          !
+        </span>
+        <div>
+          <h2>Item not available</h2>
+          <p>This synthetic demo item could not be loaded.</p>
+          <Link className="evidence-button evidence-button--primary" to={EvidenceRoutes.root}>
+            Return to vault
+          </Link>
+        </div>
       </section>
     );
   }
@@ -22,7 +74,7 @@ export function EvidenceDetailPage() {
     <section className="evidence-stack" aria-labelledby="evidence-detail-title">
       <div className="evidence-section-heading">
         <div>
-          <p className="evidence-page__eyebrow">Item details</p>
+          <p className="evidence-page__eyebrow">Item details · metadata only</p>
           <h2 id="evidence-detail-title">{item.fileName}</h2>
         </div>
         <Link className="evidence-button evidence-button--quiet" to={EvidenceRoutes.root}>
@@ -31,6 +83,11 @@ export function EvidenceDetailPage() {
       </div>
 
       <div className="evidence-panel">
+        <div className="evidence-detail-privacy">
+          <strong>Encrypted before upload</strong>
+          <span>Plaintext stays on your device. This screen shows metadata and hashes only.</span>
+        </div>
+
         <dl className="evidence-detail-grid">
           <div>
             <dt>Type</dt>
@@ -38,7 +95,11 @@ export function EvidenceDetailPage() {
           </div>
           <div>
             <dt>Source</dt>
-            <dd>{item.source}</dd>
+            <dd>{EVIDENCE_SOURCE_LABELS[item.source]}</dd>
+          </div>
+          <div>
+            <dt>Size</dt>
+            <dd>{item.sizeBytes === undefined ? 'Not recorded' : `${item.sizeBytes} bytes`}</dd>
           </div>
           <div>
             <dt>Device time</dt>

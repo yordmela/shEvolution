@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EvidenceRoutes } from '@biruh-enat/shared';
-import { MOCK_EVIDENCE } from './EvidencePage';
+import { MOCK_EVIDENCE } from './evidenceRepository';
 
 export function EvidencePackPage() {
   const [selectedIds, setSelectedIds] = useState(() => MOCK_EVIDENCE.map((item) => item.id));
@@ -16,8 +16,8 @@ export function EvidencePackPage() {
     <section className="evidence-stack" aria-labelledby="evidence-pack-title">
       <div className="evidence-section-heading">
         <div>
-          <p className="evidence-page__eyebrow">FE-12 foundation</p>
-          <h2 id="evidence-pack-title">Prepare a local pack</h2>
+          <p className="evidence-page__eyebrow">FE-12 · review selected items</p>
+          <h2 id="evidence-pack-title">Create Evidence Pack</h2>
         </div>
         <Link className="evidence-button evidence-button--quiet" to={EvidenceRoutes.root}>
           Back to vault
@@ -26,7 +26,7 @@ export function EvidencePackPage() {
 
       <div className="evidence-panel">
         <p className="evidence-panel__lead">
-          Select synthetic demo items for the future browser-only PDF flow.
+          Select synthetic demo metadata for the future browser-only PDF flow. Plaintext stays on your device.
         </p>
 
         <div className="evidence-select-list">
@@ -47,7 +47,7 @@ export function EvidencePackPage() {
 
         <div className="evidence-pack-summary">
           <strong>{selectedIds.length} item(s) selected</strong>
-          <span>Summary approval, local decryption, PDF.js preview, and download come next.</span>
+          <span>Approval, decryption, PDF.js preview, and download will come next. The pack is not generated yet.</span>
         </div>
 
         <button className="evidence-button evidence-button--primary" type="button" disabled>
