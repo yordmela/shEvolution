@@ -1,4 +1,9 @@
-import { ApiRoutes, type ApiErrorBody } from "@biruh-enat/shared";
+import {
+  ApiRoutes,
+  type ApiErrorBody,
+  type CustodyEntry,
+  type EvidenceUploadResponse,
+} from "@biruh-enat/shared";
 import { supabase } from "./supabase";
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? "/api";
@@ -157,10 +162,10 @@ export function listEvidence() {
 
 // Upload evidence.
 export function uploadEvidence(fd: FormData) {
-  return apiFetch<{ id: string; sha256: string; receivedAt: string }>(
-    ApiRoutes.evidence,
-    { method: "POST", body: fd },
-  );
+  return apiFetch<EvidenceUploadResponse>(ApiRoutes.evidence, {
+    method: "POST",
+    body: fd,
+  });
 }
 
 // Get an evidence file.
@@ -196,15 +201,7 @@ export function postEvidenceSummary(body: {
 
 // Evidence custody types and functions.
 export function listCustody() {
-  return apiFetch<{
-    entries: Array<{
-      evidenceId: string;
-      ts: string;
-      action: string;
-      prevHash: string;
-      entryHash: string;
-    }>;
-  }>(ApiRoutes.custody);
+  return apiFetch<{ entries: CustodyEntry[] }>(ApiRoutes.custody);
 }
 
 // Mark evidence as exported.

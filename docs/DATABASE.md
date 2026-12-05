@@ -16,13 +16,16 @@ Migrations live in `supabase/migrations/` as numbered SQL files. Never “fix”
 `user_id` · `provider` · `refresh_token_enc` · `scope` · `created_at`
 
 ### evidence_items
-`id` · `user_id` · `storage_path` · `sha256 char(64)` · `mime` · `size_bytes` · `source` (`upload`|`screenshot`|`recording`|`export`) · `device_time` · `received_at` · `salt` · `iv`
+`id uuid` · `user_id uuid` · `storage_path` · `file_name` · `sha256` · `mime` · `size_bytes` · `source` (`upload`|`screenshot`|`recording`|`export`) · `device_time` · `received_at` · `salt` · `iv`
+
+The table stores metadata and the private Storage object path only. It never stores a vault passphrase, decrypted evidence, or plaintext evidence. `salt` and `iv` are base64 metadata for the client-side PBKDF2/AES-GCM flow. SHA-256 is lowercase 64-character hexadecimal. Images are limited to 10 MiB; audio, video, and other supported evidence are limited to 100 MiB.
 
 ### custody_log
-`id bigserial` · `user_id` · `evidence_id` · `action` (`added`|`viewed`|`exported`|`shared`|`scanned`) · `actor` · `ts` · `prev_hash` · `entry_hash`
+`id bigint identity` · `user_id` · `evidence_id` · `action` (`added`|`viewed`|`exported`|`shared`|`scanned`) · `actor` · `ts` · `prev_hash` · `entry_hash`
 
-`entry_hash = sha256(prev_hash ‖ evidence.sha256 ‖ action ‖ ts)`  
-Insert in one transaction with `SELECT … FOR UPDATE` on latest row for that user/evidence chain scope.
+The custody chain is per user. `entry_hash` is the SHA-256 of the UTF-8 string `prev_hash|evidence.sha256|action|ts_iso`, where `ts_iso` is the UTC timestamp formatted as `YYYY-MM-DDTHH24:MI:SS.USZ`. The first entry uses an empty `prev_hash`.
+
+Custody insertion uses the `append_custody_entry` Postgres function. It serializes concurrent inserts per user, then locks the latest custody row with `SELECT … FOR UPDATE` before calculating the next hash. `verify_custody_chain` recomputes the complete chain and returns the first broken row when invalid.
 
 ### exposure_batches
 `id` · `user_id` · `source` · `status` · `expires_at`
@@ -43,8 +46,11 @@ Insert in one transaction with `SELECT … FOR UPDATE` on latest row for that us
 ## Storage
 
 - Bucket: `vault` (private)
+- Object path: `{user_id}/{evidence_id}.enc`
 - Objects: **client-encrypted ciphertext only**
-- Server verifies `sha256` length/format; never holds passphrase
+- Server verifies metadata and SHA-256 format; never holds a passphrase or decrypted evidence
+- User ownership policies restrict Storage objects to the authenticated user's first path segment
+- API downloads use short-lived signed URLs
 
 ## Jobs / auto-delete
 
