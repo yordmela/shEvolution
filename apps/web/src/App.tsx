@@ -5,6 +5,11 @@ import { HomePage } from './features/home/HomePage';
 import { AssistantPage } from './features/assistant/AssistantPage';
 import { ExposurePage } from './features/exposure/ExposurePage';
 import { EvidencePage } from './features/evidence/EvidencePage';
+import { EvidenceAddPage } from './features/evidence/EvidenceAddPage';
+import { EvidenceDetailPage } from './features/evidence/EvidenceDetailPage';
+import { EvidenceHistoryPage } from './features/evidence/EvidenceHistoryPage';
+import { EvidenceIndexPage } from './features/evidence/EvidenceIndexPage';
+import { EvidencePackPage } from './features/evidence/EvidencePackPage';
 import { ScanPage } from './features/scan/ScanPage';
 import { SosPage } from './features/sos/SosPage';
 import { SettingsPage } from './features/settings/SettingsPage';
@@ -17,7 +22,13 @@ export function App() {
         <Route path={WebRoutes.home} element={<HomePage />} />
         <Route path={WebRoutes.assistant} element={<AssistantPage />} />
         <Route path={WebRoutes.exposure} element={<ExposurePage />} />
-        <Route path={WebRoutes.evidence} element={<EvidencePage />} />
+        <Route path={WebRoutes.evidence} element={<EvidencePage />}>
+          <Route index element={<EvidenceIndexPage />} />
+          <Route path="add" element={<EvidenceAddPage />} />
+          <Route path="pack" element={<EvidencePackPage />} />
+          <Route path=":id/history" element={<EvidenceHistoryPage />} />
+          <Route path=":id" element={<EvidenceDetailPage />} />
+        </Route>
         <Route path={WebRoutes.scan} element={<ScanPage />} />
         <Route path={WebRoutes.sos} element={<SosPage />} />
         <Route path={WebRoutes.settings} element={<SettingsPage />} />

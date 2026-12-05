@@ -10,6 +10,15 @@ export const WebRoutes = {
   notes: '/notes',
 } as const;
 
+export const EvidenceRoutes = {
+  root: WebRoutes.evidence,
+  add: `${WebRoutes.evidence}/add`,
+  pack: `${WebRoutes.evidence}/pack`,
+  detail: (id: string) => `${WebRoutes.evidence}/${encodeURIComponent(id)}`,
+  history: (id: string) =>
+    `${WebRoutes.evidence}/${encodeURIComponent(id)}/history`,
+} as const;
+
 /** API path helpers (relative to /api) */
 export const ApiRoutes = {
   health: '/health',

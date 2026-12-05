@@ -1,128 +1,180 @@
-/** Owner: Zeni — FE shell home */
+/** Owner: Zeni — FE-1 Home */
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { APP_PUBLIC_NAME, WebRoutes } from '@biruh-enat/shared';
+import { listEvidence } from '../../lib/api';
+import './home.css';
 
 const tools = [
   {
-    to: WebRoutes.assistant,
-    title: 'Talk to your AI companion',
-    body: 'Ask about digital safety, your rights, or evidence.',
-    cta: 'Open Assistant',
-  },
-  {
     to: WebRoutes.exposure,
+    icon: '◎',
     title: 'Exposure Chain',
-    body: 'See how public posts can reveal more than intended.',
-    cta: 'Explore',
+    body: 'See how small public details can connect over time.',
+    cta: 'Explore chain',
   },
   {
     to: WebRoutes.evidence,
+    icon: '▣',
     title: 'Evidence Vault',
-    body: 'Encrypted screenshots and court-ready packs.',
+    body: 'Keep selected items encrypted and organized.',
     cta: 'Open vault',
   },
   {
     to: WebRoutes.scan,
+    icon: '⌁',
     title: 'Scan & Report',
-    body: 'Prepare takedown help for harmful content.',
-    cta: 'Review',
+    body: 'Review a selected item and find next steps.',
+    cta: 'Review options',
+  },
+  {
+    to: WebRoutes.sos,
+    icon: '✦',
+    title: 'SOS & Safe Word',
+    body: 'Open your prepared safety tools when you need them.',
+    cta: 'Open safety tools',
+  },
+];
+
+const demoActivity = [
+  {
+    id: 'demo-activity-1',
+    title: 'Your private space is ready',
+    detail: 'Daily Notes is keeping this demo session local to your choices.',
+    time: 'Today · 08:30',
+    icon: '✓',
+  },
+  {
+    id: 'demo-activity-2',
+    title: 'Assistant is ready',
+    detail: 'Ask a question about your day, privacy, or next steps.',
+    time: 'Today · 08:15',
+    icon: '✦',
+  },
+  {
+    id: 'demo-activity-3',
+    title: 'Demo activity only',
+    detail: 'These timeline entries are fictional and contain no personal data.',
+    time: 'Yesterday',
+    icon: 'i',
   },
 ];
 
 export function HomePage() {
-  return (
-    <section className="home">
-      <div className="home__hero">
-        <Link to={WebRoutes.assistant} className="home__orb" aria-label="Talk to AI Assistant">
-          <span aria-hidden>✦</span>
-          <strong>Daily Notes AI</strong>
-          <em>Tap to chat</em>
-        </Link>
-        <div className="home__copy">
-          <p className="home__hello">Hi sister!</p>
-          <h1>Your space. Your voice. Your safety.</h1>
-          <p>
-            Everything here stays under your control. Nothing is shared, scanned,
-            or sent without your permission.
-          </p>
-          <span className="home__lock">🔒 You&apos;re in control</span>
-        </div>
-      </div>
+  const [evidenceCount, setEvidenceCount] = useState<number | null>(null);
 
-      <div className="home__tools">
-        <h2>Explore your tools</h2>
-        <div className="home__grid">
-          {tools.map((t) => (
-            <Link key={t.to} to={t.to} className="home__card">
-              <h3>{t.title}</h3>
-              <p>{t.body}</p>
-              <span>{t.cta} →</span>
+  useEffect(() => {
+    let mounted = true;
+
+    void listEvidence()
+      .then((response) => {
+        if (mounted) setEvidenceCount(response.items?.length ?? 0);
+      })
+      .catch(() => {
+        if (mounted) setEvidenceCount(0);
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const evidenceLabel =
+    evidenceCount === null
+      ? 'Checking your vault…'
+      : evidenceCount === 0
+        ? 'No saved items yet'
+        : `${evidenceCount} saved item${evidenceCount === 1 ? '' : 's'}`;
+
+  return (
+    <section className="home" aria-labelledby="home-title">
+      <header className="home__hero">
+        <div className="home__hero-copy">
+          <p className="home__brand">{APP_PUBLIC_NAME}</p>
+          <p className="home__eyebrow">A private space for everyday safety</p>
+          <h1 id="home-title">Your space. Your voice. Your safety.</h1>
+          <p className="home__intro">
+            Keep the next step in your hands. Daily Notes only acts on what you choose to
+            share, save, or review.
+          </p>
+          <p className="home__privacy-note">
+            <span aria-hidden>🔒</span>
+            <span>Privacy first · nothing goes out without your tap</span>
+          </p>
+        </div>
+
+        <Link
+          className="home__assistant-orb"
+          to={WebRoutes.assistant}
+          aria-label="Open your Daily Notes AI assistant"
+        >
+          <span className="home__assistant-spark" aria-hidden>
+            ✦
+          </span>
+          <strong>Daily Notes AI</strong>
+          <span>Tap to talk</span>
+        </Link>
+      </header>
+
+      <section className="home__tools" aria-labelledby="home-tools-title">
+        <div className="home__section-heading">
+          <div>
+            <p className="home__eyebrow">Choose your next step</p>
+            <h2 id="home-tools-title">Your tools</h2>
+          </div>
+          <span className="home__demo-badge">Demo mode</span>
+        </div>
+
+        <div className="home__tool-grid">
+          {tools.map((tool) => (
+            <Link className="home__tool-card" key={tool.to} to={tool.to}>
+              <span className="home__tool-icon" aria-hidden>
+                {tool.icon}
+              </span>
+              <span className="home__tool-content">
+                <span className="home__tool-title">{tool.title}</span>
+                <span className="home__tool-body">{tool.body}</span>
+                <span className="home__tool-cta">
+                  {tool.cta} <span aria-hidden>→</span>
+                </span>
+              </span>
             </Link>
           ))}
         </div>
-      </div>
+      </section>
 
-      <p className="home__foot">
-        {APP_PUBLIC_NAME} — Your space. Your voice. Your safety.
+      <section className="home__activity" aria-labelledby="home-activity-title">
+        <div className="home__section-heading">
+          <div>
+            <p className="home__eyebrow">A gentle overview</p>
+            <h2 id="home-activity-title">Recent activity</h2>
+          </div>
+          <span className="home__activity-count" role="status" aria-live="polite">
+            {evidenceLabel}
+          </span>
+        </div>
+
+        <ol className="home__timeline">
+          {demoActivity.map((activity) => (
+            <li className="home__timeline-item" key={activity.id}>
+              <span className="home__timeline-marker" aria-hidden>
+                {activity.icon}
+              </span>
+              <div className="home__timeline-copy">
+                <div className="home__timeline-heading">
+                  <h3>{activity.title}</h3>
+                  <time>{activity.time}</time>
+                </div>
+                <p>{activity.detail}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <p className="home__footer-note">
+        {APP_PUBLIC_NAME} · fictional demo data only
       </p>
-
-      <style>{`
-        .home { display: flex; flex-direction: column; gap: 1.75rem; }
-        .home__hero {
-          display: grid; gap: 1.5rem; align-items: center;
-          padding: 1.5rem; border-radius: 24px;
-          border: 1px solid var(--color-outline-variant);
-          background: linear-gradient(135deg, var(--color-lavender), #fff, var(--color-surface-low));
-        }
-        .home__orb {
-          width: 10rem; height: 10rem; margin: 0 auto; border-radius: 9999px;
-          display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem;
-          text-decoration: none; color: #fff;
-          background: linear-gradient(135deg, var(--color-secondary), var(--color-primary));
-          box-shadow: 0 12px 30px rgb(109 40 217 / 25%);
-          outline: 10px solid var(--color-surface-container);
-        }
-        .home__orb span { font-size: 2rem; }
-        .home__orb strong { font-size: 0.8rem; }
-        .home__orb em {
-          font-style: normal; font-size: 0.7rem; font-weight: 600;
-          background: #fff; color: var(--color-primary);
-          padding: 0.15rem 0.6rem; border-radius: 9999px;
-        }
-        .home__copy { text-align: center; }
-        .home__hello {
-          margin: 0; font-family: var(--font-cursive); font-size: 1.4rem; color: var(--color-secondary);
-        }
-        .home__copy h1 {
-          margin: 0.35rem 0; font-family: var(--font-display);
-          font-size: clamp(1.8rem, 4vw, 2.6rem); color: var(--color-primary); line-height: 1.15;
-        }
-        .home__copy p { margin: 0; color: var(--color-muted); }
-        .home__lock {
-          display: inline-flex; margin-top: 0.75rem; padding: 0.35rem 0.75rem;
-          border-radius: 9999px; border: 1px solid var(--color-outline-variant);
-          background: #fff; font-size: 0.75rem; font-weight: 600; color: var(--color-primary);
-        }
-        .home__tools h2 {
-          margin: 0 0 0.75rem; font-family: var(--font-display); color: var(--color-primary);
-        }
-        .home__grid { display: grid; gap: 0.85rem; }
-        .home__card {
-          display: flex; flex-direction: column; gap: 0.35rem; padding: 1.1rem 1.2rem;
-          border-radius: 20px; border: 1px solid var(--color-outline-variant);
-          background: #fff; text-decoration: none; color: inherit; box-shadow: var(--shadow-sm);
-        }
-        .home__card h3 { margin: 0; color: var(--color-primary); font-size: 1rem; }
-        .home__card p { margin: 0; color: var(--color-muted); font-size: 0.9rem; }
-        .home__card span { color: var(--color-secondary); font-size: 0.85rem; font-weight: 600; }
-        .home__foot { margin: 0; color: var(--color-muted); font-size: 0.85rem; }
-        @media (min-width: 900px) {
-          .home__hero { grid-template-columns: 1.2fr 0.8fr; }
-          .home__copy { text-align: left; order: -1; }
-          .home__orb { margin: 0; }
-          .home__grid { grid-template-columns: 1fr 1fr; }
-        }
-      `}</style>
     </section>
   );
 }
