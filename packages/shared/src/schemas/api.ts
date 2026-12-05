@@ -44,11 +44,18 @@ export const CitationSchema = z.object({
   url: z.string().url().or(z.string()),
 });
 
+const HashSchema = z.string().regex(/^[a-f0-9]{64}$/i);
+
 export const EvidenceUploadMetaSchema = z.object({
-  sha256: z.string().length(64),
-  deviceTime: z.string(),
+  consent: z.literal(true),
+  sha256: HashSchema,
+  deviceTime: z.string().datetime({ offset: true }),
   mime: z.string(),
   source: z.enum(['upload', 'screenshot', 'recording', 'export']),
+  fileName: z.string().min(1).max(255),
+  sizeBytes: z.number().int().nonnegative().max(100 * 1024 * 1024),
+  salt: z.string().regex(/^[A-Za-z0-9+/]{22}==$/),
+  iv: z.string().regex(/^[A-Za-z0-9+/]{16}$/),
 });
 
 export const EvidenceSourceSchema = z.enum([
@@ -57,8 +64,6 @@ export const EvidenceSourceSchema = z.enum([
   'recording',
   'export',
 ]);
-
-const HashSchema = z.string().regex(/^[a-f0-9]{64}$/i);
 
 export const EvidenceMetadataSchema = z.object({
   id: z.string().min(1),
@@ -104,6 +109,59 @@ export const CustodyVerificationSchema = z.object({
   brokenAt: z.string().optional(),
 });
 
+export const EvidenceListResponseSchema = z.object({
+  items: z.array(EvidenceMetadataSchema),
+});
+
+export const EvidenceBlobResponseSchema = z.object({
+  id: z.string().min(1),
+  sha256: HashSchema,
+  mime: z.string().min(1),
+  fileName: z.string().min(1),
+  sizeBytes: z.number().int().nonnegative(),
+  deviceTime: z.string().optional(),
+  receivedAt: z.string(),
+  salt: z.string().regex(/^[A-Za-z0-9+/]{22}==$/),
+  iv: z.string().regex(/^[A-Za-z0-9+/]{16}$/),
+  signedUrl: z.string().url(),
+  expiresAt: z.string(),
+});
+
+export const CustodyListResponseSchema = z.object({
+  entries: z.array(CustodyEntrySchema),
+});
+
+export const EvidenceSummaryRequestSchema = z
+  .object({
+    itemIds: z.array(z.string().min(1)).min(1).max(50),
+    userNotes: z.string().max(4000).optional(),
+  })
+  .strict();
+
+export const EvidenceSummaryResponseSchema = z.object({
+  incident_summary: z.string(),
+  timeline: z.array(
+    z.object({
+      date: z.string(),
+      event: z.string(),
+      item_ids: z.array(z.string()),
+    }),
+  ),
+  categories: z.array(z.string()),
+  applicable_provisions: z.array(
+    z.object({
+      instrument: z.string(),
+      article: z.string(),
+    }),
+  ),
+  index: z.array(
+    z.object({
+      item_id: z.string(),
+      description: z.string(),
+    }),
+  ),
+});
+
 export const TakedownChannelSchema = z.object({
   platform: z.string(),
   formUrl: z.string(),
@@ -127,5 +185,10 @@ export type CustodyAction = z.infer<typeof CustodyActionSchema>;
 export type CustodyEntry = z.infer<typeof CustodyEntrySchema>;
 export type EvidenceUploadResponse = z.infer<typeof EvidenceUploadResponseSchema>;
 export type CustodyVerification = z.infer<typeof CustodyVerificationSchema>;
+export type EvidenceListResponse = z.infer<typeof EvidenceListResponseSchema>;
+export type EvidenceBlobResponse = z.infer<typeof EvidenceBlobResponseSchema>;
+export type CustodyListResponse = z.infer<typeof CustodyListResponseSchema>;
+export type EvidenceSummaryRequest = z.infer<typeof EvidenceSummaryRequestSchema>;
+export type EvidenceSummaryResponse = z.infer<typeof EvidenceSummaryResponseSchema>;
 export type TakedownChannel = z.infer<typeof TakedownChannelSchema>;
 export type AlertRequest = z.infer<typeof AlertRequestSchema>;

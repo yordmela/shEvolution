@@ -1,7 +1,12 @@
 import {
   ApiRoutes,
   type ApiErrorBody,
-  type CustodyEntry,
+  type CustodyListResponse,
+  type EvidenceBlobResponse,
+  type EvidenceListResponse,
+  type EvidenceMetadata,
+  type EvidenceSummaryRequest,
+  type EvidenceSummaryResponse,
   type EvidenceUploadResponse,
 } from "@biruh-enat/shared";
 import { supabase } from "./supabase";
@@ -144,20 +149,11 @@ export function postChat(body: { lang: string; messages: ChatMessage[] }) {
 }
 
 // Evidence types.
-export type EvidenceMeta = {
-  id: string;
-  fileName: string;
-  mime: string;
-  sha256: string;
-  deviceTime?: string;
-  receivedAt: string;
-  sizeBytes?: number;
-  source?: string;
-};
+export type EvidenceMeta = EvidenceMetadata;
 
 // Get all evidence.
 export function listEvidence() {
-  return apiFetch<{ items: EvidenceMeta[] }>(ApiRoutes.evidence);
+  return apiFetch<EvidenceListResponse>(ApiRoutes.evidence);
 }
 
 // Upload evidence.
@@ -170,38 +166,41 @@ export function uploadEvidence(fd: FormData) {
 
 // Get an evidence file.
 export function getEvidenceBlob(id: string) {
-  return apiFetch<{
-    id: string;
-    sha256: string;
-    mime: string;
-    fileName: string;
-    deviceTime?: string;
-    receivedAt: string;
-    salt: string;
-    iv: string;
-    ciphertextB64: string;
-  }>(ApiRoutes.evidenceBlob(id));
+  return apiFetch<EvidenceBlobResponse>(ApiRoutes.evidenceBlob(id)).then(
+    async (metadata) => {
+      // The signed URL is a direct ciphertext fetch; no passphrase or API
+      // session token is added to this Storage request.
+      const response = await fetch(metadata.signedUrl, {
+        credentials: "omit",
+      });
+      if (!response.ok) {
+        throw new Error("Encrypted evidence could not be downloaded.");
+      }
+      return {
+        ...metadata,
+        ciphertextBlob: await response.blob(),
+      };
+    },
+  );
 }
 
 // Generate an evidence summary.
-export function postEvidenceSummary(body: {
-  itemIds: string[];
-  userNotes?: string;
-  metadata: Array<Record<string, unknown>>;
-}) {
-  return apiFetch<{
-    incident_summary?: string;
-    applicable_provisions?: Array<{ instrument?: string; article?: string }>;
-    error?: string;
-  }>(ApiRoutes.evidenceSummary, {
+export function postEvidenceSummary(
+  body: EvidenceSummaryRequest & {
+    /** Legacy callers may provide metadata; the server derives it instead. */
+    metadata?: Array<Record<string, unknown>>;
+  },
+) {
+  const { itemIds, userNotes } = body;
+  return apiFetch<EvidenceSummaryResponse>(ApiRoutes.evidenceSummary, {
     method: "POST",
-    body: JSON.stringify(body),
+    body: JSON.stringify({ itemIds, userNotes }),
   });
 }
 
 // Evidence custody types and functions.
 export function listCustody() {
-  return apiFetch<{ entries: CustodyEntry[] }>(ApiRoutes.custody);
+  return apiFetch<CustodyListResponse>(ApiRoutes.custody);
 }
 
 // Mark evidence as exported.

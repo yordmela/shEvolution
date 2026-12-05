@@ -24,6 +24,7 @@ export const config = {
   supabase: {
     url: req("SUPABASE_URL"),
     anonKey: req("SUPABASE_ANON_KEY"),
+    serviceRoleKey: req("SUPABASE_SERVICE_ROLE_KEY"),
   },
   /** Google Cloud Text-to-Speech API key (optional). Demo falls back to translate TTS. */
   googleTtsApiKey: req("GOOGLE_TTS_API_KEY"),
@@ -51,7 +52,10 @@ export function geminiReady(): boolean {
   return Boolean(config.gemini.apiKey) || config.demoMode;
 }
 export function supabaseReady(): boolean {
-  return Boolean(config.supabase.url && config.supabase.anonKey);
+  return Boolean(
+    config.supabase.url &&
+      (config.supabase.serviceRoleKey || config.supabase.anonKey),
+  );
 }
 
 export function moderationReady(): boolean {

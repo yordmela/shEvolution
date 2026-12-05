@@ -201,20 +201,8 @@ export function EvidencePackPage() {
       const response = await postEvidenceSummary({
         itemIds: selectedItems.map((item) => item.id),
         userNotes: notes.trim(),
-        metadata: selectedItems.map((item) => ({
-          id: item.id,
-          fileName: item.fileName,
-          mime: item.mime,
-          sizeBytes: item.sizeBytes,
-          sha256: item.sha256,
-          chainHash: item.chainHash,
-          deviceTime: item.deviceTime,
-          receivedAt: item.receivedAt,
-          source: EVIDENCE_SOURCE_LABELS[item.source],
-        })),
       });
 
-      if (response.error) throw new Error(response.error);
       setSummary({
         incident_summary: response.incident_summary || '(no summary returned)',
         applicable_provisions: response.applicable_provisions || [],

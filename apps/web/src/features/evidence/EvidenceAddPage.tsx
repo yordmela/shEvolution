@@ -112,6 +112,7 @@ export function EvidenceAddPage() {
         const encrypted = await encryptFile(file, memoryOnlyPassphrase);
 
         const formData = new FormData();
+        formData.append('consent', 'true');
         formData.append('sha256', encrypted.sha256);
         formData.append('mime', encrypted.mime);
         formData.append('sizeBytes', String(encrypted.sizeBytes));

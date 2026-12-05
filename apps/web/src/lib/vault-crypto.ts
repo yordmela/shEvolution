@@ -68,7 +68,7 @@ export type EncryptedFile = {
   ivB64: string;
   /** Multipart-friendly ciphertext. Prefer this over ciphertextB64 for uploads. */
   ciphertextBlob: Blob;
-  /** Kept for the existing decrypt/pack flow; new uploads should use ciphertextBlob. */
+  /** Compatibility field for existing feature callers; uploads use ciphertextBlob. */
   ciphertextB64: string;
   sizeBytes: number;
   mime: string;
@@ -111,7 +111,7 @@ export async function decryptToBytes(
   blob: {
     salt: string;
     iv: string;
-    ciphertextB64: string;
+    ciphertextBlob: Blob;
     sha256: string;
     mime: string;
     fileName: string;
@@ -120,7 +120,7 @@ export async function decryptToBytes(
 ) {
   const salt = b64ToBuf(blob.salt);
   const iv = b64ToBuf(blob.iv);
-  const cipher = b64ToBuf(blob.ciphertextB64);
+  const cipher = new Uint8Array(await blob.ciphertextBlob.arrayBuffer());
   const key = await deriveKey(passphrase, salt);
   const plain = await crypto.subtle.decrypt(
     { name: 'AES-GCM', iv },
